@@ -1,8 +1,9 @@
 'use client';
-// 왼쪽에서 쓴 글과 그 대답을 오른쪽 무대에 나오게 둘 사이에서 들고 있는 것. 이 화면에만 있고 저장하지 않는다. 대답을 받아 오는 것은 ask.js.
+// 왼쪽에 넣은 것과 그 대답을 오른쪽 무대에 나오게 둘 사이에서 들고 있는 것. 이 화면에만 있고 저장하지 않는다. 대답을 받아 오는 것은 ask.js.
 import {createContext, useCallback, useContext, useEffect, useMemo, useRef, useState} from 'react';
 import {usePathname} from 'next/navigation';
 import {homeTiles} from '../../admin/home-tiles.js';
+import {filled, inputOf} from '../inputs/index.js';
 import {ask} from './ask.js';
 
 const Exhibit = createContext(null);
@@ -11,36 +12,47 @@ export const tileAt = path => homeTiles.find(tile => path.startsWith('/features/
 // 카드의 무대가 있는 주소: 홈과 기능. 글에는 없다.
 export const onStage = path => path === '/' || path.startsWith('/features/');
 
+const plain = {input:'text', data:{}};
+
 export function ExhibitProvider({children}) {
   const tile = tileAt(usePathname());
-  const [text, setText] = useState('');
+  const [tool, setTool] = useState(plain); // 왼쪽에 놓인 입력 {input, data}
+  const [entry, setEntry] = useState(null); // 넣은 것 {input, value}. 알약에 쓴 글은 놓인 입력이 무엇이든 text다
   const [reply, setReply] = useState(null);
   const [state, setState] = useState('idle'); // idle, waiting, failed
   const sending = useRef(null);
 
-  // 글을 고치면 앞의 물음과 대답은 내린다.
-  const write = useCallback(next => {
+  // 넣은 것을 고치면 앞의 물음은 거두고, 대답도 내린다. live인 입력은 대답으로 온 카드를 움직이는 것이라 그대로 둔다.
+  const write = useCallback((input, value) => {
     sending.current?.abort();
     sending.current = null;
-    setText(next); setReply(null); setState('idle');
+    setEntry({input, value}); setState('idle');
+    if (!inputOf(input).live) setReply(null);
   }, []);
-  const clear = useCallback(() => write(''), [write]);
+  const clear = useCallback(() => {
+    sending.current?.abort();
+    sending.current = null;
+    setTool(plain); setEntry(null); setReply(null); setState('idle');
+  }, []);
 
   const send = useCallback(async () => {
-    const asked = text.trim();
-    if (!asked || sending.current) return;
+    if (!filled(entry) || sending.current) return;
     const request = sending.current = new AbortController();
-    setReply(null); setState('waiting');
+    setState('waiting');
     try {
-      const next = await ask(asked, request.signal);
+      const next = await ask(entry, request.signal);
       if (request.signal.aborted) return;
       setReply(next); setState('idle');
+      if (next.input) {
+        const value = inputOf(next.input.input).start?.(next.input.data);
+        setTool(next.input); setEntry(value === undefined ? null : {input:next.input.input, value});
+      }
     } catch {
       if (request.signal.aborted) return;
       setState('failed');
     }
     sending.current = null;
-  }, [text]);
+  }, [entry]);
 
   useEffect(() => { if (tile) clear(); }, [tile, clear]);
   useEffect(() => () => sending.current?.abort(), []);
@@ -55,6 +67,6 @@ export function ExhibitProvider({children}) {
     return () => { bubble.textContent = before; };
   }, [say]);
 
-  const value = useMemo(() => ({text, reply, state, write, clear, send}), [text, reply, state, write, clear, send]);
+  const value = useMemo(() => ({tool, entry, reply, state, write, clear, send}), [tool, entry, reply, state, write, clear, send]);
   return <Exhibit.Provider value={value}>{children}</Exhibit.Provider>;
 }

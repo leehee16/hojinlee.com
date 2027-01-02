@@ -1,0 +1,9 @@
+.file-drop { display:grid; flex:1; place-content:center; justify-items:center; gap:.75rem; margin:.75rem var(--row-pad) 0; padding:1rem; border:2px dashed var(--edge); border-radius:var(--radius-card); color:var(--quiet); font-weight:600; text-align:center; overflow-wrap:anywhere; cursor:pointer; }
+.file-drop:hover { border-color:var(--quiet); color:var(--ink); }
+.file-drop[data-over] { border-color:#7d9c22; background:#a5c23422; color:var(--ink); }
+.file-drop:has(> input:focus-visible) { outline:2px solid var(--focus); outline-offset:3px; }
+.file-shown { display:grid; justify-items:center; gap:1rem; max-width:100%; margin:0; }
+.file-shown > img { max-width:100%; max-height:21rem; border-radius:var(--radius); object-fit:contain; }
+.file-shown > b { display:grid; place-items:center; width:8rem; aspect-ratio:3 / 4; border-radius:.5rem 2rem .5rem .5rem; background:var(--panel); font-size:1.5rem; text-transform:uppercase; }
+.file-shown > figcaption { max-width:100%; font-weight:600; text-align:center; overflow-wrap:anywhere; }
+.file-shown small { display:block; color:var(--quiet); font-weight:400; }

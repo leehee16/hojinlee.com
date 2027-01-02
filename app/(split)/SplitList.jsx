@@ -2,7 +2,9 @@
 import Link from 'next/link';
 import {usePathname} from 'next/navigation';
 import {useEffect, useRef, useState} from 'react';
-import {onStage} from './Exhibit';
+import {onStage, useExhibit} from './Exhibit';
+import Pencil from './Pencil';
+import SendButton from './SendButton';
 import {badgeBox, badgeDrawing} from '../design/badges.js';
 
 const bare = path => path.replace(/\/$/, '');
@@ -42,15 +44,32 @@ function AccountLink() {
 // 왼쪽 목록. 줄은 서버가 그린다. 좁은 화면에서는 아래에 뜬 알약으로 열고 아래에서 올라온다(작업공간의 메뉴와 같은 동작, 모양은 split.css).
 // 알약은 열린 목록 위에도 남아 같은 자리를 누르면 닫힌다.
 export function SplitList({children}) {
-  const path = usePathname();
+  const path = usePathname(), {tool, send} = useExhibit();
+  const [writing, setWriting] = useState(false); // 알약이 글 칸으로 길어졌는지
   const [open, setOpen] = useState(false);
-  const list = useRef(null), opener = useRef(null);
-  const dismiss = () => { setOpen(false); opener.current.focus({preventScroll:true}); };
+  const list = useRef(null), pill = useRef(null), opener = useRef(null);
+  const dismiss = () => { setOpen(false); opener.current?.focus({preventScroll:true}); };
 
   // 무대에서는 열어 둔 채 카드가 펼쳐지는 것을 같이 본다.
   useEffect(() => setOpen(was => was && onStage(path)), [path]);
+  useEffect(() => { if (!onStage(path)) setWriting(false); }, [path]);
+  // 글 칸이 아닌 입력이 오면 시트를 올려 보여 준다.
+  useEffect(() => { if (tool.input !== 'text' && !matchMedia('(min-width:64rem)').matches) setOpen(true); }, [tool]);
+  // 키보드가 화면 위에 덮이는 휴대폰에서는 그만큼 알약을 올린다.
   useEffect(() => {
-    const wide = matchMedia('(min-width:64rem)'), close = () => setOpen(false);
+    const view = window.visualViewport;
+    if (!writing || !view) return;
+    const lift = () => pill.current?.style.setProperty('--keyboard', Math.max(0, innerHeight - view.height - view.offsetTop) + 'px');
+    const node = pill.current;
+    lift();
+    view.addEventListener('resize', lift);
+    view.addEventListener('scroll', lift);
+    return () => { view.removeEventListener('resize', lift); view.removeEventListener('scroll', lift); node.style.removeProperty('--keyboard'); };
+  }, [writing]);
+  const grow = next => { setWriting(next); if (next) setOpen(false); };
+  const submit = event => { event.preventDefault(); document.activeElement?.blur(); setWriting(false); void send(); };
+  useEffect(() => {
+    const wide = matchMedia('(min-width:64rem)'), close = () => { setOpen(false); setWriting(false); };
     wide.addEventListener('change', close);
     return () => wide.removeEventListener('change', close);
   }, []);
@@ -72,12 +91,15 @@ export function SplitList({children}) {
   return <>
     <div className="split-scrim" data-open={open || undefined} onClick={dismiss}/>
     <nav className="split-list" id="split-list" tabIndex={-1} aria-label="말 걸기" ref={list} data-open={open || undefined} onKeyDown={move}>{children}</nav>
-    <div className="split-pill" data-open={open || undefined}>
-      <button className="pill-open" type="button" ref={opener} aria-expanded={open} aria-controls="split-list" onClick={() => open ? dismiss() : setOpen(true)}>
-        말 걸기<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false"><path d="m6 15 6-6 6 6"/></svg>
-      </button>
-      <AccountLink/>
-    </div>
+    <form className="split-pill" ref={pill} data-open={open || undefined} data-writing={writing || undefined} data-pencil={onStage(path) || undefined} onSubmit={submit}>
+      {onStage(path) && <Pencil writing={writing} setWriting={grow}/>}
+      {writing ? <SendButton/> : <>
+        <button className="pill-open" type="button" ref={opener} aria-expanded={open} aria-controls="split-list" onClick={() => open ? dismiss() : setOpen(true)}>
+          말 걸기<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false"><path d="m6 15 6-6 6 6"/></svg>
+        </button>
+        <AccountLink/>
+      </>}
+    </form>
   </>;
 }
 

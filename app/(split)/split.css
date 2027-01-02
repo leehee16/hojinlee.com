@@ -55,12 +55,8 @@ button.row { cursor:pointer; }
 .open-card-close:hover { background:var(--field); color:var(--ink); }
 .feature-art { position:relative; height:14rem; overflow:hidden; border-radius:var(--radius); background:var(--panel); }
 .feature-art > .row-stage { left:50%; translate:-50% 0; scale:1.166; transform-origin:50% 0; }
-/* 내가 쓴 글이 걸린 카드 */
-.text-card { display:grid; place-items:center; min-height:min(31rem, 70svh); }
-.text-card > p { max-width:100%; margin:0; font-family:var(--display); font-weight:700; line-height:1.35; letter-spacing:-.04em; text-align:center; white-space:pre-wrap; overflow-wrap:anywhere; text-wrap:balance; }
-.text-card > p[data-size="large"] { font-size:3.1rem; }
-.text-card > p[data-size="middle"] { font-size:2rem; }
-.text-card > p[data-size="small"] { font-size:1.35rem; line-height:1.55; }
+/* 내가 넣은 것이 걸린 카드. 안의 모양은 app/inputs에 있다 */
+.entry-card { display:grid; grid-template-columns:minmax(0,1fr); place-items:center; min-height:min(31rem, 70svh); }
 
 /* 대답으로 뜬 카드들. 세 장이면 셋째가 오른쪽 가운데에 걸치고, 저마다 다른 때에 천천히 오르내린다. */
 .board { position:relative; z-index:1; display:grid; grid-template-columns:minmax(0,1fr); justify-items:center; gap:1rem; width:100%; padding-block:1rem; }
@@ -80,21 +76,31 @@ button.row { cursor:pointer; }
 
 /* 쓰는 자리: 왼쪽의 남은 높이를 모두 쓴다. 아래 줄에 상태와 보내기가 있다. */
 .write { display:flex; flex:1 0 9rem; flex-direction:column; }
-.write > textarea { flex:1; box-sizing:border-box; min-height:0; width:100%; padding:1.25rem var(--row-pad); border:0; outline:0; background:none; color:var(--ink); font:600 1.5rem/1.5 var(--sans); letter-spacing:-.03em; resize:none; caret-color:#7d9c22; }
-.write > textarea::placeholder { color:var(--quiet); opacity:.55; }
-.write:has(> textarea:focus-visible) { box-shadow:inset 3px 0 #7d9c22; }
-.write-foot { display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:.75rem var(--row-pad) 1.25rem; }
-.write-foot > p { margin:0; color:var(--quiet); font-size:var(--type-small); }
-.write-foot > button { display:grid; flex:none; place-items:center; width:var(--control-height); height:var(--control-height); padding:0; border:0; border-radius:50%; background:var(--ink); color:var(--bg); cursor:pointer; }
-.write-foot > button:disabled { background:var(--field); color:var(--quiet); cursor:default; }
+.write:has(textarea:focus-visible) { box-shadow:inset 3px 0 #7d9c22; }
+.input { display:flex; flex:1; flex-direction:column; min-height:0; }
+.write-foot { display:flex; align-items:center; gap:1rem; padding:.75rem var(--row-pad) 1.25rem; }
+.write-foot > p { flex:1; margin:0; color:var(--quiet); font-size:var(--type-small); }
+.write-foot[data-writing] > p { display:none; }
+.send { display:grid; flex:none; place-items:center; width:var(--control-height); height:var(--control-height); padding:0; border:0; border-radius:50%; background:var(--ink); color:var(--bg); cursor:pointer; }
+.send:disabled { background:var(--field); color:var(--quiet); cursor:default; }
+/* 연필: 누르면 옆으로 길어져 글 칸이 된다 */
+.pencil { display:grid; flex:none; place-items:center; width:3.25rem; min-height:var(--control-height); padding:0; border:0; background:none; color:var(--ink); cursor:pointer; touch-action:manipulation; -webkit-tap-highlight-color:transparent; }
+.pencil:focus-visible { outline-offset:-4px; border-radius:var(--radius-pill); }
+.pencil-text { flex:1; box-sizing:border-box; min-width:0; max-height:6rem; padding:.6rem .25rem; border:0; outline:0; background:none; color:var(--ink); font:500 1rem/1.5 var(--sans); resize:none; field-sizing:content; caret-color:#7d9c22; scrollbar-width:none; }
+.pencil-text::placeholder { color:var(--quiet); }
+.foot-pencil { display:flex; align-items:center; flex:0 1 3.25rem; min-width:3.25rem; overflow:hidden; border:1px solid var(--edge); border-radius:1.5rem; background:var(--field); }
+.write-foot[data-writing] > .foot-pencil { flex-basis:100%; }
 
 @media (prefers-reduced-motion:no-preference) {
   .stage > .card-ring { transition:opacity .5s ease, scale .5s ease; }
   .open-card { animation:card-open .7s cubic-bezier(.2,.9,.25,1.08) both; }
   .board-cards > li { animation:board-fly .85s cubic-bezier(.2,.9,.25,1.06) calc(var(--order) * .16s) both; }
   .board-cards > li > div { animation:board-float 7s ease-in-out calc(1.2s + var(--order) * -2.3s) infinite alternate; }
-  .text-card[aria-busy="true"] > p { animation:text-wait 1.6s ease-in-out infinite alternate; }
+  .foot-pencil { transition:flex-basis .32s cubic-bezier(.3,1.2,.4,1); }
+  .input { animation:input-in .4s cubic-bezier(.2,.9,.25,1) both; }
+  .entry-card[aria-busy="true"] > * { animation:text-wait 1.6s ease-in-out infinite alternate; }
 }
+@keyframes input-in { from { opacity:0; transform:translateY(1.25rem); } }
 @keyframes text-wait { to { opacity:.35; } }
 @keyframes board-fly { from { opacity:0; transform:perspective(75rem) translate(var(--fly-x), var(--fly-y)) rotateY(-170deg) rotateZ(9deg) scale(.24); } 25% { opacity:1; } }
 @keyframes board-float { from { transform:translateY(-.3rem); } to { transform:translateY(.3rem); } }
@@ -118,13 +124,18 @@ button.row { cursor:pointer; }
   .pane-home { overflow-x:clip; }
 
   .split-pill {
-    position:fixed; z-index:9; bottom:var(--pill-gap); left:50%; display:flex; translate:-50% 0; overflow:hidden;
+    --keyboard:0px; position:fixed; z-index:9; bottom:calc(var(--pill-gap) + var(--keyboard)); left:50%; display:flex; align-items:center; box-sizing:border-box; width:11.5rem; min-height:calc(var(--touch-height) + 2px); translate:-50% 0; overflow:hidden;
     border:1px solid var(--edge); border-radius:var(--radius-pill); background:var(--field); box-shadow:var(--shadow-pop); white-space:nowrap;
   }
+  .split-pill[data-pencil] { width:14.75rem; }
+  .split-pill[data-writing] { width:min(40rem, 100vw - 2rem); padding-right:.2rem; border-radius:1.6rem; }
   .split-pill[data-open] { z-index:32; box-shadow:none; }
+  .split-pill > .pencil { align-self:stretch; }
+  .split-pill:not([data-writing]) > .pencil { border-right:1px solid var(--edge); }
+  .foot-pencil { display:none; }
   .pill-open, .pill-account { display:flex; align-items:center; justify-content:center; min-height:var(--touch-height); border:0; background:none; color:var(--ink); font:inherit; font-weight:650; cursor:pointer; touch-action:manipulation; -webkit-tap-highlight-color:transparent; }
-  .pill-open { gap:.4rem; padding:0 .9rem 0 1.25rem; }
-  .pill-account { width:3.5rem; border-left:1px solid var(--edge); }
+  .pill-open { flex:1; gap:.4rem; padding:0 .25rem; white-space:nowrap; }
+  .pill-account { flex:none; width:3.5rem; border-left:1px solid var(--edge); }
   :is(.pill-open, .pill-account):focus-visible { outline-offset:-4px; border-radius:var(--radius-pill); }
   .split-pill[data-open] .pill-open > svg { rotate:180deg; }
 
@@ -154,8 +165,9 @@ button.row { cursor:pointer; }
   .split:has(.split-list[data-open] > .write) :is(.open-card-about, .open-card-close, .button) { display:none; }
   .split:has(.split-list[data-open] > .write) .feature-art { height:9rem; }
   .split:has(.split-list[data-open] > .write) .feature-art > .row-stage { scale:.75; }
-  .split:has(.split-list[data-open] > .write) .text-card { min-height:min(15rem, calc(48svh - 6rem)); max-height:calc(48svh - 6rem); overflow:hidden; }
-  .split:has(.split-list[data-open] > .write) .text-card > p { zoom:.72; }
+  .split:has(.split-list[data-open] > .write) .entry-card { min-height:min(15rem, calc(48svh - 6rem)); max-height:calc(48svh - 6rem); overflow:hidden; }
+  .split:has(.split-list[data-open] > .write) .entry-card > :not(.pen-shown) { zoom:.6; }
+  .split:has(.split-list[data-open] > .write) .pen-shown { max-height:calc(48svh - 9rem); }
   /* 카드들은 한 줄로 놓고 옆으로 넘긴다 */
   .board { width:calc(100% + 2rem); }
   .board-cards { grid-auto-flow:column; grid-auto-columns:min(19rem, 82vw); justify-content:safe center; gap:.9rem; box-sizing:border-box; padding:1rem; overflow-x:auto; scroll-snap-type:x mandatory; scrollbar-width:none; }
@@ -164,12 +176,15 @@ button.row { cursor:pointer; }
   .split:has(.split-list[data-open] > .write) .board { gap:0; padding-block:0; }
   .split:has(.split-list[data-open] > .write) .board-cards { zoom:.8; }
   .split:has(.split-list[data-open] > .write) .board-foot > button { display:none; }
-  .write { flex-basis:7rem; }
-  .write > textarea { font-size:1.25rem; }
+  .write { flex-basis:auto; }
+  .input { min-height:7rem; }
+  .input:is(.input-pen, .input-file, .input-days) { min-height:12rem; }
 }
 @media (max-width:63.99rem) and (prefers-reduced-motion:no-preference) {
   .split-list { transition:translate .22s ease-out, visibility 0s .22s; }
   .split-scrim { transition:opacity .22s ease-out, visibility 0s .22s; }
+  .split-pill { transition:width .32s cubic-bezier(.3,1.2,.4,1); }
+  .pencil-text { animation:input-in .3s ease-out both; }
   .pill-open > svg { transition:rotate .22s ease-out; }
   :is(.split-list, .split-scrim)[data-open] { transition-delay:0s; }
 }

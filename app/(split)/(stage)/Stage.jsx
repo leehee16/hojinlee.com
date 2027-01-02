@@ -1,17 +1,18 @@
 'use client';
 import {usePathname} from 'next/navigation';
+import {filled} from '../../inputs/index.js';
+import {EntryView} from '../../inputs/InputView';
 import CardRing from '../CardRing';
 import {tileAt, useExhibit} from '../Exhibit';
 import Board from './Board';
 
-// 짧은 글은 크게, 긴 글은 카드에 들어가게 작게 건다.
-const sizeOf = text => text.length <= 12 ? 'large' : text.length <= 48 ? 'middle' : 'small';
-
-// 카드가 도는 무대. 대답으로 온 카드, 쓴 글, 주소로 연 기능 차례로 하나가 앞으로 나오고, 나머지는 뒤에서 계속 돈다.
+// 카드가 도는 무대. 대답으로 온 카드, 넣은 것, 주소로 연 기능 차례로 하나가 앞으로 나오고, 나머지는 뒤에서 계속 돈다.
 export default function Stage({children}) {
-  const {text:typed, reply, state, clear} = useExhibit(), text = typed.trim(), feature = Boolean(tileAt(usePathname()));
-  const front = reply?.cards?.length ? <Board reply={reply} onClose={clear}/>
-    : text ? <article className="open-card text-card" aria-label="내가 쓴 글" aria-busy={state === 'waiting'}><p data-size={sizeOf(text)}>{text}</p></article> : feature && children;
+  const {entry, reply, state, write, clear} = useExhibit(), feature = Boolean(tileAt(usePathname()));
+  // 날짜 띠와 날짜가 있는 카드는 어느 쪽을 움직여도 같이 움직인다.
+  const day = entry?.input === 'days' ? {value:entry.value, set:value => write('days', value)} : null;
+  const front = reply?.cards?.length ? <Board reply={reply} day={day} onClose={clear}/>
+    : filled(entry) ? <article className="open-card entry-card" aria-label="내가 넣은 것" aria-busy={state === 'waiting'}><EntryView entry={entry}/></article> : feature && children;
   return <>
     <div className="stage" data-open={front ? '' : undefined}>
       <CardRing/>
