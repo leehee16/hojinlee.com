@@ -30,7 +30,7 @@ test('읽기 상태로 열린다. 복사가 주 버튼이고 Enter로 저장되�
   const {detail, saved, names, content} = open();
   assert.deepEqual(names(), ['휴지통으로', '보관', '편집', '복사']);
   assert.equal(content.readOnly, true);
-  assert.equal(detail.element.querySelector('.clipboard-copy-main').textContent, '복사');
+  assert.ok(detail.element.querySelector('.button-primary.clipboard-copy-button svg'));
   detail.element.querySelector('form').dispatchEvent(new window.Event('submit', {cancelable:true}));
   assert.equal(saved.length, 0);
 });

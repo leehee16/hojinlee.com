@@ -6,8 +6,10 @@ import { whereOf } from '../../shared/browser-details.js';
 import { time } from './clipboard-time.js';
 import { button, el, field as labelled, icon, iconButton, pick } from '../../design/ui.js';
 import { popup } from '../../design/popup.js';
+import { tip } from '../../design/tip.js';
 
 const SAVED_MS = 800;
+const copyPath = 'M8 8h12v12H8zM16 8V4H4v12h4';
 
 // moves: 휴지통으로 옮기기와 되돌리기(row-moves.js), getView(): 지금 보기, getCategories(): 지금 분류
 export function createItemDetail({writes, moves, notice, getView, getCategories, refresh, isDisposed}) {
@@ -72,25 +74,39 @@ export function createItemDetail({writes, moves, notice, getView, getCategories,
       box.setBusy(false);
     }
   }
-  function fileButton(row, label, save, main = false) {
-    return button(label, {primary:main, className:main && 'clipboard-copy-main', onClick:async () => {
-      try { notice.ok(await takeFile(row, {save})); }
-      catch { notice.bad(save ? '파일을 받지 못했어요.' : '복사하지 못했어요. 받기를 눌러 주세요.'); }
+  // 복사 버튼은 아이콘만. 복사되면 같은 크기의 초록 체크로 잠깐 바뀐다.
+  function copyIconButton(main, copy) {
+    const node = button(null, {primary:main, className:'clipboard-copy-button', onClick:async () => {
+      if (!await copy()) return;
+      node.classList.add('clipboard-saved');
+      node.replaceChildren(icon('check'));
+      setTimeout(() => { node.classList.remove('clipboard-saved'); node.replaceChildren(icon(copyPath)); }, 1500);
     }});
+    node.setAttribute('aria-label', '복사');
+    node.append(icon(copyPath));
+    return tip(node, '복사');
+  }
+  function fileButton(row, label, save, main = false) {
+    const take = async () => {
+      try { notice.ok(await takeFile(row, {save})); return true; }
+      catch { notice.bad(save ? '파일을 받지 못했어요.' : '복사하지 못했어요. 받기를 눌러 주세요.'); return false; }
+    };
+    return save ? button(label, {primary:main, onClick:take}) : copyIconButton(main, take);
   }
   function copyButton(main) {
-    return button('복사', {primary:main, className:main && 'clipboard-copy-main', onClick:async () => {
+    return copyIconButton(main, async () => {
       try {
         await navigator.clipboard.writeText(content.value);
         notice.ok('내용을 복사했어요.');
-      } catch { notice.bad('복사하지 못했어요. 브라우저의 클립보드 권한을 확인해 주세요.'); }
-    }});
+        return true;
+      } catch { notice.bad('복사하지 못했어요. 브라우저의 클립보드 권한을 확인해 주세요.'); return false; }
+    });
   }
   // 읽기 버튼 줄: 휴지통(왼쪽 끝) · 보관 · 편집 · 복사(오른쪽 끝). 편집 중에는 취소 · 저장.
   function showActions(row) {
     const toTrash = onClick => iconButton('휴지통으로', 'trash', {className:'button button-icon ui-popup-start', onClick});
     const back = onClick => button('되살리기', {primary:true, onClick});
-    // main: 복사(파일은 받기)를 가장 큰 버튼으로. 되살리기가 주 버튼인 휴지통에서는 쓰지 않는다.
+    // main: 복사(파일은 받기)를 주 버튼으로. 되살리기가 주 버튼인 휴지통에서는 쓰지 않는다.
     const copies = main => !row.file_path ? [copyButton(main)]
       : isImage(row) ? [fileButton(row, '받기', true), fileButton(row, '복사', false, main)] : [fileButton(row, '받기', true, main)];
     const failed = '되살리지 못했어요. 다시 눌러 주세요.', stuck = '휴지통으로 옮기지 못했어요. 다시 눌러 주세요.';

@@ -10,13 +10,17 @@ export function fileSize(bytes) {
   return bytes < 1024 * 1024 ? Math.round(bytes / 1024) + 'KB' : (bytes / 1024 / 1024).toFixed(1) + 'MB';
 }
 
+// 이미지와 같이 온 글이 그림 파일 이름 한 줄뿐인지. 휴대폰·앱은 파일과 다른 이름을 넣기도 한다.
+export const isImageName = text => /^[^\r\n\t/\\]+\.(png|jpe?g|gif|webp|bmp|heic)$/i.test(text.trim());
+
 // 붙여넣기·끌어 놓기에서 파일만 고른다. 글이 같이 있으면(엑셀 칸 등) 글로 다루고,
-// 그 글이 파일 이름뿐이면(맥 Finder 복사) 파일로 다룬다.
+// 그 글이 파일 이름뿐이면(맥 Finder 복사, 휴대폰의 사진 복사) 파일로 다룬다.
 export function pastedFiles(data) {
   const files = [...(data?.files ?? [])];
   if (!files.length) return [];
   const text = data.getData?.('text/plain')?.trim() ?? '';
   const names = new Set(files.map(file => file.name));
+  if (isImageName(text) && files.every(file => file.type.startsWith('image/'))) return files;
   return !text || text.split(/[\r\n]+/).every(line => names.has(line.trim())) ? files : [];
 }
 

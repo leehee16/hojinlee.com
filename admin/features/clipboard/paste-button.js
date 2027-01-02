@@ -1,6 +1,6 @@
 // 붙여넣기 버튼(Ctrl V, 맥은 ⌘ V). 다른 버튼과 같은 버튼 하나. Ctrl을 누르면 테두리가 켜지고, V를 누르면 일반 버튼처럼 눌린다.
 // 버튼과 Ctrl V는 같은 동작: 붙여넣고 바로 저장하고, 저장되면 버튼이 초록 체크로 바뀐다. 휴대폰에서는 글자 대신 아이콘.
-import { pastedFiles } from '../../shared/files/clipboard-files.js';
+import { isImageName, pastedFiles } from '../../shared/files/clipboard-files.js';
 import { icon } from '../../design/ui.js';
 import { tip } from '../../design/tip.js';
 
@@ -13,20 +13,19 @@ const editable = target => {
   return Boolean(node?.closest('input, textarea, select, [contenteditable=""], [contenteditable="true"]'));
 };
 
-// 버튼으로 읽을 때: 글이 있으면 글, 없으면 이미지. read()가 없는 브라우저는 글만.
-async function readClipboard() {
+// 버튼으로 읽을 때: 글이 있으면 글, 없으면 이미지. 글이 그림 파일 이름뿐이면 이미지. read()가 없는 브라우저는 글만.
+export async function readClipboard() {
   if (!navigator.clipboard.read) return {text:await navigator.clipboard.readText(), files:[]};
   const items = await navigator.clipboard.read();
   const texts = [], files = [];
   for (const item of items) {
     if (item.types.includes('text/plain')) texts.push(await (await item.getType('text/plain')).text());
-    else {
-      const type = item.types.find(name => name.startsWith('image/'));
-      if (type) files.push(new File([await item.getType(type)], '', {type}));
-    }
+    const type = item.types.find(name => name.startsWith('image/'));
+    if (type) files.push(new File([await item.getType(type)], '', {type}));
   }
   const text = texts.join('\n');
-  return {text, files:text ? [] : files};
+  if (files.length && (!text || isImageName(text))) return {text:'', files};
+  return {text, files:[]};
 }
 
 // form: 화면에 보이는지 볼 입력 틀, field: 입력칸, onPasted(): 넣은 뒤 저장, onFiles(files): 이미지·파일 저장, onFail(message): 읽지 못했을 때, check: 저장 체크 그림(path).
