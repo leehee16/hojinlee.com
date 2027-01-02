@@ -11,6 +11,6 @@
 .card-ring-front { position:absolute; inset:0; border-radius:inherit; background:var(--field); -webkit-backface-visibility:hidden; backface-visibility:hidden; }
 
 @media (prefers-reduced-motion:no-preference) {
-  .card-ring-turn { animation:card-ring-turn 20s linear infinite; }
+  .card-ring-turn { animation:card-ring-turn 40s linear infinite; }
 }
 @keyframes card-ring-turn { to { transform:rotateY(-360deg); } }
