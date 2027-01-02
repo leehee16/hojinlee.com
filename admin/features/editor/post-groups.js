@@ -8,6 +8,7 @@ import { writerName } from '../../design/badges.js';
 import { groupKinds, groupPosts, intoNewSeries, kindName, positionRows } from './group-logic.js';
 import { cardOf } from '../../shared/post/post-summary.js';
 import { mountGroupPage } from './group-page.js';
+import { mountGroupLinks } from './group-links.js';
 
 const columns = 'id,type,name,created_at,trashed_at,maker:writers!blog_post_groups_writer_fkey(name,badge)';
 
@@ -211,9 +212,11 @@ export function mountPostGroups(client, {notice, canManage, drafts, categories, 
       if (saved) notice.ok('저장했어요.');
       return saved;
     }});
+  const linked = mountGroupLinks(client, {notice});
+  view.element.insertBefore(linked.element, view.element.querySelector('.group-order-bar'));
   function drawPage() {
     const group = live().find(({id}) => id === opened);
-    if (group) view.draw(group, postsOf(group), canManage);
+    if (group) { view.draw(group, postsOf(group), canManage); linked.show(group, canManage); }
     return Boolean(group);
   }
   function openPage(id) {
@@ -225,6 +228,7 @@ export function mountPostGroups(client, {notice, canManage, drafts, categories, 
   function closePage() {
     opened = null;
     view.stopOrdering();
+    linked.clear();
     view.element.hidden = true;
   }
 
@@ -280,13 +284,13 @@ export function mountPostGroups(client, {notice, canManage, drafts, categories, 
     onChange();
   }
   return {
-    element, choose, render, popups:[picker.element], page:view.element, openPage, closePage, focusPage:view.focus, orderChanged:view.dirty,
+    element, choose, render, popups:[picker.element, linked.popup.element], page:view.element, openPage, closePage, focusPage:view.focus, orderChanged:view.dirty,
     // 묶음 탭의 +
     make() { target = null; list = []; openEditor(null); },
     get total() { return live().length; },
     trashed:() => groups.filter(group => group.trashed_at).map(rowElement),
     async refresh() { try { await read(); return true; } catch { return false; } },
-    leave() { endUndo(); for (const box of [picker, editor, menu]) box.close(); },
-    dispose() { disposed = true; endUndo(); for (const box of [picker, editor, menu]) { box.close(); box.element.remove(); } for (const {rows} of shelves) rows.replaceChildren(); },
+    leave() { endUndo(); for (const box of [picker, editor, menu, linked.popup]) box.close(); },
+    dispose() { disposed = true; endUndo(); for (const box of [picker, editor, menu, linked.popup]) { box.close(); box.element.remove(); } for (const {rows} of shelves) rows.replaceChildren(); },
   };
 }
