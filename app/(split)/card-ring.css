@@ -7,8 +7,14 @@
 .card-ring-scene { --size:min(92cqw, 40rem, 78svh); position:relative; width:var(--size); height:calc(var(--size) * .6); perspective:calc(var(--size) * 2); }
 .card-ring-tilt { position:absolute; top:50%; left:50%; transform-style:preserve-3d; transform:rotateZ(9deg) rotateX(-15deg); }
 .card-ring-turn { transform-style:preserve-3d; }
-.card-ring-card { position:absolute; top:calc(var(--size) * -.11); left:calc(var(--size) * -.0875); width:calc(var(--size) * .175); height:calc(var(--size) * .22); border-radius:22%/18%; transform-style:preserve-3d; transform:rotateY(var(--turn)) translateZ(calc(var(--size) * .4)); }
-.card-ring-front { position:absolute; inset:0; border-radius:inherit; background:var(--field); -webkit-backface-visibility:hidden; backface-visibility:hidden; }
+.card-ring-card { position:absolute; --half:calc(var(--size) * .002); top:calc(var(--size) * -.1225); left:calc(var(--size) * -.0875); width:calc(var(--size) * .175); height:calc(var(--size) * .245); border-radius:12%/8.6%; transform-style:preserve-3d; transform:rotateY(var(--turn)) translateZ(calc(var(--size) * .4)); }
+.card-ring-front { position:absolute; inset:0; border-radius:inherit; background:var(--card-front); -webkit-backface-visibility:hidden; backface-visibility:hidden; transform:translateZ(var(--half)); }
+/* 카드 두께: 좌우 옆면. 보는 쪽을 향한 것만 보인다 */
+.card-ring-side { position:absolute; top:8.6%; bottom:8.6%; left:calc(var(--half) * -1); width:calc(var(--half) * 2); background:var(--card-edge); -webkit-backface-visibility:hidden; backface-visibility:hidden; transform:rotateY(-90deg); }
+.card-ring-side:nth-child(2) { left:calc(100% - var(--half)); transform:rotateY(90deg); }
+/* 둥근 모서리의 옆면: 반대쪽 면 자리에 비치는 테두리. 면보다 조금 작아야 정면에서 실처럼 새지 않는다 */
+.card-ring-rim { position:absolute; inset:.7px; border-radius:inherit; background:var(--card-edge); -webkit-backface-visibility:hidden; backface-visibility:hidden; transform:translateZ(calc(var(--half) * -1)); }
+.card-ring-rim:nth-child(4) { transform:rotateY(180deg) translateZ(calc(var(--half) * -1)); }
 
 @media (prefers-reduced-motion:no-preference) {
   .card-ring-turn { animation:card-ring-turn 40s linear infinite; }

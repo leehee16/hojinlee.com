@@ -15,28 +15,28 @@ export const onStage = path => path === '/' || path.startsWith('/features/');
 export function ExhibitProvider({children}) {
   const tile = tileAt(usePathname());
   const [tool, setTool] = useState(null); // 왼쪽에 놓인 입력 {input, data}. 처음에는 연필뿐이다
-  const [entry, setEntry] = useState(null); // 넣은 것 {input, value}. 연필로 쓴 글은 놓인 입력이 무엇이든 text다
+  const [entry, setEntry] = useState(null); // 넣고 있는 것 {input, value}. 연필로 쓴 글은 놓인 입력이 무엇이든 text다. 보내기 전에는 무대에 나오지 않는다
+  const [sent, setSent] = useState(null); // 보낸 것 {input, value, id}. 무대의 카드에 걸린다
   const [reply, setReply] = useState(null);
   const [state, setState] = useState('idle'); // idle, waiting, failed
   const sending = useRef(null);
 
-  // 넣은 것을 고치면 앞의 물음은 거두고, 대답도 내린다. live인 입력은 대답으로 온 카드를 움직이는 것이라 그대로 둔다.
+  // 새로 넣기 시작하면 앞의 물음은 거둔다. 무대는 다음에 보낼 때까지 그대로다.
   const write = useCallback((input, value) => {
     sending.current?.abort();
     sending.current = null;
     setEntry({input, value}); setState('idle');
-    if (!inputOf(input)?.live) setReply(null);
   }, []);
   const clear = useCallback(() => {
     sending.current?.abort();
     sending.current = null;
-    setTool(null); setEntry(null); setReply(null); setState('idle');
+    setTool(null); setEntry(null); setSent(null); setReply(null); setState('idle');
   }, []);
 
   const send = useCallback(async () => {
     if (!filled(entry) || sending.current) return;
     const request = sending.current = new AbortController();
-    setState('waiting');
+    setSent(was => ({...entry, id:(was?.id ?? 0) + 1})); setReply(null); setState('waiting');
     try {
       const next = await ask(entry, request.signal);
       if (request.signal.aborted) return;
@@ -44,7 +44,7 @@ export function ExhibitProvider({children}) {
       if (next.input !== undefined) {
         const value = next.input ? inputOf(next.input.input).start?.(next.input.data) : undefined;
         setTool(next.input); setEntry(value === undefined ? null : {input:next.input.input, value});
-      }
+      } else if (entry.input === 'text') setEntry(null);
     } catch {
       if (request.signal.aborted) return;
       setState('failed');
@@ -65,6 +65,6 @@ export function ExhibitProvider({children}) {
     return () => { bubble.textContent = before; };
   }, [say]);
 
-  const value = useMemo(() => ({tool, entry, reply, state, write, clear, send}), [tool, entry, reply, state, write, clear, send]);
+  const value = useMemo(() => ({tool, entry, sent, reply, state, write, clear, send}), [tool, entry, sent, reply, state, write, clear, send]);
   return <Exhibit.Provider value={value}>{children}</Exhibit.Provider>;
 }

@@ -7,7 +7,7 @@ const count = 9;
 export default function CardRing() {
   return <div className="card-ring" aria-hidden="true">
     <div className="card-ring-scene"><div className="card-ring-tilt"><div className="card-ring-turn">
-      {Array.from({length:count}, (_, i) => <div key={i} className="card-ring-card" style={{'--turn':360 / count * i + 'deg'}}><span className="card-ring-front"/><CardBack index={i}/></div>)}
+      {Array.from({length:count}, (_, i) => <div key={i} className="card-ring-card" style={{'--turn':360 / count * i + 'deg'}}><span className="card-ring-side"/><span className="card-ring-side"/><span className="card-ring-rim"/><span className="card-ring-rim"/><span className="card-ring-front"/><CardBack index={i}/></div>)}
     </div></div></div>
   </div>;
 }
