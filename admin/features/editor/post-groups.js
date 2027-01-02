@@ -5,11 +5,11 @@ import { button, el, field, icon, iconButton, tileDrawer } from '../../design/ui
 import { popup } from '../../design/popup.js';
 import { groupCard } from '../../design/glass-card.js';
 import { writerName } from '../../design/badges.js';
-import { groupPosts, positionRows } from './group-logic.js';
+import { groupKinds, groupPosts, intoNewSeries, kindName, positionRows } from './group-logic.js';
 import { cardOf } from '../../shared/post/post-summary.js';
 import { mountGroupPage } from './group-page.js';
 
-const columns = 'id,name,created_at,trashed_at,maker:writers!blog_post_groups_writer_fkey(name,badge)';
+const columns = 'id,type,name,created_at,trashed_at,maker:writers!blog_post_groups_writer_fkey(name,badge)';
 
 // drafts(): 지금 읽어 둔 글. categories: 글 카테고리(categories.js). showImages: 표지 주소를 넣는 함수(admin/images.js). onOpen(글 id): 읽기로 연다. onChange(): 묶음이 바뀌었을 때
 // onShow(묶음 id): 묶음 카드를 눌렀을 때. onLeave(): 묶음 페이지에서 목록으로
@@ -17,10 +17,16 @@ const columns = 'id,name,created_at,trashed_at,maker:writers!blog_post_groups_wr
 export function mountPostGroups(client, {notice, canManage, drafts, categories, showImages, onOpen, onShow, onLeave, onChange, shapes}) {
   let groups = [], links = [], rules = [], positions = [], disposed = false, target = null, busy = false, undoTimer;
   const element = el('div');
-  const rows = el('ul', null, 'tile-grid draft-cards'), frame = el('div', null, 'tile-frame');
-  frame.append(rows);
   const empty = el('p', '아직 묶음이 없어요.', 'ui-empty');
-  element.append(empty, frame);
+  element.append(empty);
+  // 종류마다 제목과 카드 격자 하나씩
+  const shelves = groupKinds.map(({value, label}) => {
+    const box = el('section'), rows = el('ul', null, 'tile-grid draft-cards'), frame = el('div', null, 'tile-frame');
+    frame.append(rows);
+    box.append(el('h3', label, 'group-kind'), frame);
+    element.append(box);
+    return {value, box, rows};
+  });
   const live = () => groups.filter(group => !group.trashed_at);
   const postsOf = group => groupPosts(group, links, drafts(), positions);
   // 카드의 그림은 차례와 상관없이 가장 새 글의 것
@@ -70,9 +76,22 @@ export function mountPostGroups(client, {notice, canManage, drafts, categories, 
     target = draft;
     context.textContent = draft.title;
     before = new Set(links.filter(link => link.draft_id === draft.id).map(link => link.group_id));
-    choices.replaceChildren(...live().map(group => choice(group.id, group.name, `${postsOf(group).length}편`, before.has(group.id))));
+    choices.replaceChildren(...groupKinds.flatMap(({value, label}) => {
+      const found = live().filter(group => group.type === value);
+      if (!found.length) return [];
+      const rows = found.map(group => choice(group.id, group.name, `${postsOf(group).length}편`, before.has(group.id)));
+      for (const row of rows) row.firstElementChild.dataset.kind = value;
+      return [el('h4', value === 'series' ? label + ' (한 곳)' : label + ' (여러 곳)', 'group-kind'), ...rows];
+    }));
     if (live().length) picker.open(); else makeWithPost();
   }
+
+  // 시리즈는 하나를 고르면 다른 시리즈가 풀린다
+  choices.addEventListener('change', event => {
+    const input = event.target;
+    if (input.dataset.kind !== 'series' || !input.checked) return;
+    for (const other of choices.querySelectorAll('input[data-kind="series"]')) other.checked = other === input;
+  });
 
   // ---- 새 묶음과 고치기: 이름과 저절로 넣을 카테고리. 글의 ⋯에서 왔으면 그 글을 넣고, 앞 팝업에서 바꾼 것도 함께 저장한다.
   const nameInput = el('input', null, 'control');
@@ -83,7 +102,19 @@ export function mountPostGroups(client, {notice, canManage, drafts, categories, 
   topicField.append(el('span', '저절로 넣을 카테고리'), topics);
   const categoriesOf = group => rules.filter(row => row.group_id === group?.id).map(row => row.category_id);
   const pickedTopics = () => [...topics.querySelectorAll('[aria-pressed="true"]')].map(node => node.dataset.value);
-  let editing = null, list = [];
+  let editing = null, list = [], kind = 'series';
+  // 종류는 만들 때만 고른다
+  const kinds = el('div', null, 'ui-chips'), kindField = el('div', null, 'ui-field');
+  kinds.setAttribute('role', 'group');
+  kinds.setAttribute('aria-label', '종류');
+  kindField.append(el('span', '종류'), kinds);
+  const drawKinds = () => kinds.replaceChildren(...groupKinds.map(({value, label}) => {
+    const node = el('button', label, 'ui-chip');
+    node.type = 'button';
+    node.setAttribute('aria-pressed', String(value === kind));
+    node.addEventListener('click', () => { kind = value; for (const other of kinds.children) other.setAttribute('aria-pressed', String(other === node)); });
+    return node;
+  }));
   const renamed = () => nameInput.value.trim() !== (editing?.name ?? '');
   const topicChanges = () => {
     const seen = [...topics.children].map(node => node.dataset.value); // 목록을 못 읽어 안 보이는 것은 그대로 둔다
@@ -107,14 +138,13 @@ export function mountPostGroups(client, {notice, canManage, drafts, categories, 
         await saveTopics(group.id, changed);
         return;
       }
-      // 새 묶음은 시리즈(폴더 역할). 프로젝트를 고르는 화면은 아직 없다.
-      const {id} = must(await client.schema('blog').from('post_groups').insert({name, type:'series'}).select('id').single());
+      const {id} = must(await client.schema('blog').from('post_groups').insert({name, type:kind}).select('id').single());
       await saveTopics(id, changed);
-      if (target) await decide([...list, {id, included:true}]);
+      if (target) await decide(kind === 'series' ? intoNewSeries(live(), before, list, id) : [...list, {id, included:true}]);
     });
     if (saved) { editor.close(); notice.ok(group ? '저장했어요.' : '묶음을 만들었어요.'); }
   }});
-  editor.body.append(field('이름', nameInput), topicField);
+  editor.body.append(kindField, field('이름', nameInput), topicField);
   editor.foot.append(button('취소', {onClick:editor.requestClose}), button('저장', {primary:true, submit:true}));
   function drawTopics() {
     const chosen = categoriesOf(editing);
@@ -131,6 +161,9 @@ export function mountPostGroups(client, {notice, canManage, drafts, categories, 
   function openEditor(group) {
     editing = group;
     editor.heading.textContent = group ? '고치기' : '새 묶음';
+    kind = 'series';
+    kindField.hidden = Boolean(group);
+    drawKinds();
     nameInput.value = group?.name ?? '';
     drawTopics();
     editor.open(group ? undefined : nameInput);
@@ -206,7 +239,7 @@ export function mountPostGroups(client, {notice, canManage, drafts, categories, 
     row.append(groupCard(posts.map(cardOf), title, 'div', newest && cardOf(newest)), more);
     return row;
   }
-  const drawCards = tileDrawer(rows, cardElement, group => [group, postsOf(group).map(cardOf)]);
+  for (const shelf of shelves) shelf.draw = tileDrawer(shelf.rows, cardElement, group => [group, postsOf(group).map(cardOf)]);
   // 휴지통의 묶음 하나
   function rowElement(group) {
     const row = el('li', null, 'draft-row'), top = el('div', null, 'draft-row-top');
@@ -214,15 +247,19 @@ export function mountPostGroups(client, {notice, canManage, drafts, categories, 
     restore.setAttribute('aria-label', group.name + ' 되살리기');
     top.append(el('span', group.name, 'draft-row-title'));
     if (canManage) top.append(restore);
-    const meta = el('p', '묶음 · ' + postsOf(group).length + '편', 'draft-row-meta');
+    const meta = el('p', kindName(group.type) + ' · ' + postsOf(group).length + '편', 'draft-row-meta');
     if (group.maker) meta.append(' · ', writerName(group.maker.name, group.maker.badge));
     row.append(top, meta);
     return row;
   }
   function render() {
     empty.hidden = live().length > 0;
-    drawCards(live());
-    void showImages?.(rows, {small:true});
+    for (const {value, box, rows, draw} of shelves) {
+      const found = live().filter(group => group.type === value);
+      box.hidden = !found.length;
+      draw(found);
+      void showImages?.(rows, {small:true});
+    }
     // 열어 둔 묶음이 휴지통으로 갔으면 목록으로
     if (opened && !drawPage()) { view.stopOrdering(); onLeave(); }
   }
@@ -250,6 +287,6 @@ export function mountPostGroups(client, {notice, canManage, drafts, categories, 
     trashed:() => groups.filter(group => group.trashed_at).map(rowElement),
     async refresh() { try { await read(); return true; } catch { return false; } },
     leave() { endUndo(); for (const box of [picker, editor, menu]) box.close(); },
-    dispose() { disposed = true; endUndo(); for (const box of [picker, editor, menu]) { box.close(); box.element.remove(); } rows.replaceChildren(); },
+    dispose() { disposed = true; endUndo(); for (const box of [picker, editor, menu]) { box.close(); box.element.remove(); } for (const {rows} of shelves) rows.replaceChildren(); },
   };
 }

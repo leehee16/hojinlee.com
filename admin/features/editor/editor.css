@@ -103,6 +103,8 @@ button.draft-dot:focus-visible { outline:2px solid var(--focus); outline-offset:
 .draft-unclassified,.draft-row-meta { color:var(--quiet); font-size:var(--type-label); }
 .draft-row-meta { margin:.25rem 0 0; font-variant-numeric:tabular-nums; }
 /* 묶음 페이지: [← 묶음 · ⋯] / 이름 / 편수 / #번호 제목 날짜 */
+.group-kind { margin:1rem 0 0; font-size:var(--type-body); font-weight:650; }
+.public-choices > .group-kind { margin:.4rem 0 0; }
 .group-page[hidden] { display:none; }
 .group-page .reader-top > [hidden] { display:none; }
 .group-title { margin:0; font-size:1.35rem; line-height:1.35; overflow-wrap:anywhere; }

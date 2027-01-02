@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { groupPosts, moved, positionRows } from '../admin/features/editor/group-logic.js';
+import { groupPosts, moved, positionRows, intoNewSeries } from '../admin/features/editor/group-logic.js';
 
 test('묶음에 든 글: 먼저 쓴 글부터 놓이고, 휴지통의 글은 빠지고, 한 글이 여러 묶음에 든다', () => {
   const drafts = [['c', 3], ['a', 1], ['b', 2], ['지운 글', 4], ['밖', 5]].map(([id, day]) => ({id, created_at:`2026-12-0${day}T00:00:00Z`, trashed_at:id === '지운 글' ? '2026-12-09T00:00:00Z' : null}));
@@ -21,4 +21,10 @@ test('순서 바꾸기: 한 칸씩 옮기고, 1부터 번호를 매겨 저장한
   assert.deepEqual(moved(['a', 'b', 'c'], 'c', -1), ['a', 'c', 'b']);
   assert.deepEqual(moved(['a', 'b', 'c'], 'a', -1), ['a', 'b', 'c']);
   assert.deepEqual(positionRows('g', ['b', 'a']), [{group_id:'g', draft_id:'b', position:1}, {group_id:'g', draft_id:'a', position:2}]);
+});
+
+test('새 시리즈에 넣으면 다른 시리즈에서는 빠지고 프로젝트는 그대로다', () => {
+  const groups = [{id:'s1', type:'series'}, {id:'s2', type:'series'}, {id:'p1', type:'project'}, {id:'p2', type:'project'}];
+  const result = intoNewSeries(groups, new Set(['s1', 'p1']), [{id:'s2', included:true}, {id:'p2', included:true}], '새');
+  assert.deepEqual(result, [{id:'p2', included:true}, {id:'s1', included:false}, {id:'s2', included:false}, {id:'새', included:true}]);
 });
