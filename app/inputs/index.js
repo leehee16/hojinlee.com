@@ -7,6 +7,7 @@ export const inputs = [
   {key:'secret', title:'비밀 글', about:'LLM이 볼 수 없는 글을 받는다.', private:true},
   {key:'pen', title:'손글씨', about:'손이나 펜으로 쓰고 그린다.'},
   {key:'file', title:'파일', about:'사진이나 파일 하나를 받는다.'},
+  {key:'guestbook', title:'방명록', about:'펼친 책에 한 줄을 받는다.'},
 ];
 export const inputOf = key => inputs.find(input => input.key === key);
 
