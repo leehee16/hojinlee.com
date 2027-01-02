@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { groupPosts, moved, positionRows, intoNewSeries } from '../admin/features/editor/group-logic.js';
+import { groupPosts, moved, positionRows, intoNewSeries, matching } from '../admin/features/editor/group-logic.js';
 
 test('묶음에 든 글: 먼저 쓴 글부터 놓이고, 휴지통의 글은 빠지고, 한 글이 여러 묶음에 든다', () => {
   const drafts = [['c', 3], ['a', 1], ['b', 2], ['지운 글', 4], ['밖', 5]].map(([id, day]) => ({id, created_at:`2026-12-0${day}T00:00:00Z`, trashed_at:id === '지운 글' ? '2026-12-09T00:00:00Z' : null}));
@@ -27,4 +27,12 @@ test('새 시리즈에 넣으면 다른 시리즈에서는 빠지고 프로젝�
   const groups = [{id:'s1', type:'series'}, {id:'s2', type:'series'}, {id:'p1', type:'project'}, {id:'p2', type:'project'}];
   const result = intoNewSeries(groups, new Set(['s1', 'p1']), [{id:'s2', included:true}, {id:'p2', included:true}], '새');
   assert.deepEqual(result, [{id:'p2', included:true}, {id:'s1', included:false}, {id:'s2', included:false}, {id:'새', included:true}]);
+});
+
+test('고르는 창의 찾기: 대소문자와 띄어쓰기를 보지 않고 별칭도 찾는다', () => {
+  const rows = [{name:'Supabase', aliases:['수파 베이스']}, {name:'Vercel', aliases:[]}];
+  const words = row => [row.name, ...row.aliases];
+  assert.deepEqual(matching(rows, '수파베이스', words), [rows[0]]);
+  assert.deepEqual(matching(rows, 'VER', words), [rows[1]]);
+  assert.equal(matching(rows, '  ', words).length, 2);
 });

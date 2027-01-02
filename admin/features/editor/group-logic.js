@@ -18,6 +18,12 @@ export function intoNewSeries(groups, inside, decisions, newId) {
   const left = new Set(groups.filter(group => group.type === 'series' && group.id !== newId && now.has(group.id)).map(group => group.id));
   return [...decisions.filter(({id}) => !left.has(id)), ...[...left].map(id => ({id, included:false})), {id:newId, included:true}];
 }
+// 찾는 말이 든 줄. words(row): 그 줄에서 찾아볼 말들. 대소문자와 띄어쓰기는 보지 않는다.
+export function matching(rows, term, words) {
+  const key = value => String(value).normalize('NFKC').toLowerCase().replace(/\s+/g, '');
+  const wanted = key(term);
+  return wanted ? rows.filter(row => words(row).some(word => key(word).includes(wanted))) : rows;
+}
 // 저장할 줄. ids: 화면에 놓인 차례의 글 번호
 export const positionRows = (groupId, ids) => ids.map((draft_id, i) => ({group_id:groupId, draft_id, position:i + 1}));
 // 목록에서 한 줄을 한 칸 옮긴다. step: -1 위, 1 아래. 끝이면 그대로
