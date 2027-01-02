@@ -12,7 +12,7 @@ export const metadata = {title: '홈', description: '호진이 공개한 글과 
 export default async function Home() {
   const [posts, pins] = await Promise.all([getPosts(), pinnedSlugs()]);
   const pinned = posts.find(post => pins.includes(post.slug)), post = pinned ?? posts[0];
-  if (!post) return <Pane home><CardRing/></Pane>;
+  if (!post) return <Pane home><h1 className="sr">hojin</h1><CardRing/></Pane>;
   const [full, body] = await Promise.all([withSummaries([post]), articleBody(post).catch(() => null)]);
   const {summary} = full(post), lead = body ? leadOf(body) : [], href = '/notes/' + post.slug + '/';
   return <Pane home>

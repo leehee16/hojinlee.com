@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import {homeTiles, isPublicTile, pinnedTiles} from '../../admin/home-tiles.js';
+import {homeTiles, pinnedTiles} from '../../admin/home-tiles.js';
 import {homeCards} from '../../lib/home-cards.js';
 import {getPosts, publicGroups, withSummaries} from '../../lib/posts';
 import {pinnedSlugs, tilePins} from '../../lib/home-pins';
@@ -61,7 +61,7 @@ export default async function SplitLayout({children}) {
         </ul>
         <ul className="rows rows-feature" aria-label="기능">
           {features.map(tile => <li key={tile.key}><RowLink className="row-feature" href={'/features/' + tile.key + '/'}>
-            <span className="row-text"><span className="row-tags"><span>{isPublicTile(tile) ? '공개' : '비공개 작업공간'}</span></span><b className="row-title">{tile.name}</b></span>
+            <b className="row-title">{tile.name}</b>
             <span className="row-art" aria-hidden="true"><span className="row-stage"><FeatureArt kind={tile.key}/></span></span>
           </RowLink></li>)}
         </ul>

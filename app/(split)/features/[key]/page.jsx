@@ -1,8 +1,8 @@
+import Link from 'next/link';
 import {notFound} from 'next/navigation';
 import {homeTiles, isPublicTile} from '../../../../admin/home-tiles.js';
 import FeatureArt from '../../FeatureArt';
 import Pane from '../../Pane';
-import Link from 'next/link';
 
 async function find(params) {
   const {key} = await params;
@@ -13,18 +13,15 @@ export async function generateMetadata({params}) {
   return {title:name, description:about};
 }
 
-// 기능 하나의 설명. 비공개 기능은 작업공간에서 열린다(작업공간은 React 화면이 아니라서 Link가 아닌 a로 간다).
+// 기능 하나를 전시하는 화면. 그림과 설명만 두고 작업공간으로 보내지 않는다. 누구나 볼 수 있는 전체 글만 링크가 있다.
 export default async function Feature({params}) {
-  const tile = await find(params), open = isPublicTile(tile);
+  const tile = await find(params);
   return <Pane>
-    <Link className="pane-back" href="/">← 목록</Link>
     <article className="reading feature">
       <div className="feature-art" aria-hidden="true"><span className="row-stage"><FeatureArt kind={tile.key}/></span></div>
-      <small>{open ? '공개' : '비공개 작업공간'}</small>
       <h1>{tile.name}</h1>
       <p>{tile.about}</p>
-      <p><a className="button" href={tile.href}>{open ? '전체 글 보기' : '작업공간에서 열기'}</a></p>
-      {!open && <small>로그인한 사람만 볼 수 있습니다.</small>}
+      {isPublicTile(tile) && <p><Link className="button" href={tile.href}>전체 글 보기</Link></p>}
     </article>
   </Pane>;
 }

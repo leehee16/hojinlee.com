@@ -26,7 +26,6 @@ export default async function Article({params}){
   const shape = ['reading', body.withNotes && 'reading-wide', body.withNotes && body.road.kind === 'names' && 'reading-road'].filter(Boolean).join(' ');
   return (
     <Pane>
-      <Link className="pane-back" href="/">← 목록</Link>
       {body.math && <link rel="stylesheet" href="/admin-assets/vendor/katex/katex.css" precedence="default"/>}
       <article className={shape} data-road={body.road?.kind || undefined}>
         {p.cover && <div className="cover-band" aria-hidden="true"><img src={p.cover} alt=""/></div>}
