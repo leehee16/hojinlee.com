@@ -44,8 +44,8 @@ button.row { cursor:pointer; }
 .stage[data-open] > .card-ring { opacity:.45; scale:1.12; }
 /* 펼쳐진 카드. 도는 카드에서 뒷면을 보이며 나와 뒤집힌다 */
 .open-card { position:relative; z-index:1; box-sizing:border-box; width:min(25rem, 100%); padding:1.6rem; border-radius:1.8rem; background:var(--panel); color:var(--ink); transform-style:preserve-3d; }
-/* 테두리와 그림자가 없으므로 어두운 화면에서는 뒤에서 도는 카드보다 밝은 면으로 구분한다 */
-:root:not([data-theme="light"]) .open-card { background:color-mix(in srgb, var(--field), var(--hover) 35%); }
+/* 테두리와 그림자가 없으므로 어두운 화면에서는 도는 카드의 앞면과 같은 밝은 면으로 구분한다 */
+:root:not([data-theme="light"]) .open-card { background:var(--hover); }
 .open-card h1 { margin:0 3rem 1.1rem 0; font-size:1.7rem; }
 .open-card-about { margin:1rem 0 0; line-height:1.6; }
 .open-card > .button { margin-top:1rem; }
