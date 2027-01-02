@@ -75,6 +75,9 @@ button.row { cursor:pointer; }
 .board-cards > li:nth-child(3) { --fly-x:55%; --fly-y:-45%; }
 .board-foot { display:flex; align-items:center; gap:.75rem; margin:0; color:var(--quiet); font-size:var(--type-small); }
 
+/* 얼굴 밑의 긴 배너. 도는 카드와 같은 연두. */
+.banner { --banner:7rem; flex:none; box-sizing:border-box; height:var(--banner); margin:.25rem var(--row-pad) .5rem; border-radius:var(--radius-card); background:#e6f2a8; color:#222c08; }
+
 /* 쓰는 자리: 왼쪽의 남은 높이를 모두 쓴다. 아래 줄에 상태와 보내기가 있다. */
 .write { display:flex; flex:1 0 9rem; flex-direction:column; }
 .write > textarea { flex:1; box-sizing:border-box; min-height:0; width:100%; padding:1.25rem var(--row-pad); border:0; outline:0; background:none; color:var(--ink); font:600 1.5rem/1.5 var(--sans); letter-spacing:-.03em; resize:none; caret-color:#7d9c22; }
@@ -137,7 +140,10 @@ button.row { cursor:pointer; }
   .split-list[data-open] { visibility:visible; translate:none; }
   .split-scrim[data-open] { visibility:visible; opacity:1; }
 
-  .stage { min-height:calc(100svh - 5rem - var(--pill-space)); }
+  /* 배너는 무대 위에만 놓고, 시트를 올리면 카드에 자리를 내준다 */
+  .banner { height:4.5rem; margin-block:0; }
+  .split:has(> .pane:not(.pane-home)) .banner, .split:has(.split-list[data-open]) .banner { display:none; }
+  .stage { min-height:calc(100svh - 9.5rem - var(--pill-space)); }
   .split-list > :first-child { border-top:0; }
   /* 무대에서는 시트를 반만 올리고 뒤를 어둡게 하지 않아, 쓰거나 고르면 카드가 바뀌는 것이 보인다 */
   .split-list:has(> .write) { max-height:52svh; }
