@@ -10,3 +10,5 @@ export function listWhen(at) {
   const parts = Object.fromEntries(listParts.formatToParts(new Date(at)).map(({type, value}) => [type, value]));
   return `${parts.year}.${parts.month}.${parts.day} ${parts.hour}:${parts.minute}`;
 }
+// 홈의 목록과 글에 적는 날짜. 2027.01.01
+export const listDay = at => listWhen(at).slice(0, 10);
