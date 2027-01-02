@@ -107,7 +107,7 @@ export function mountPostGroups(client, {notice, canManage, drafts, categories, 
         await saveTopics(group.id, changed);
         return;
       }
-      // 종류는 이제 쓰지 않는다. 표에서 type 칸을 지울 때 같이 뺀다.
+      // 새 묶음은 시리즈(폴더 역할). 프로젝트를 고르는 화면은 아직 없다.
       const {id} = must(await client.schema('blog').from('post_groups').insert({name, type:'series'}).select('id').single());
       await saveTopics(id, changed);
       if (target) await decide([...list, {id, included:true}]);

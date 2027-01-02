@@ -150,7 +150,7 @@ update blog.drafts set cover_image_id = '이미지 번호' where id = '글 번�
 묶음은 한 종류이고 한 글이 여러 묶음에 들 수 있다. 묶음은 `blog.post_groups`에 한 줄씩 있고, 글을 넣고 빼는 것은 `blog.post_group_decisions`에 정한 사람마다 한 줄로 적는다. 묶음이 저절로 받는 카테고리는 `blog.post_group_categories`에 한 줄씩 있고, 글의 `category_id`가 같으면 묶음에 든다.
 
 ```sql
-insert into blog.post_groups (type, name, name_writer, writer) values ('series', '묶음 이름', 'claude', 'claude') returning id;  -- type은 이제 쓰지 않는 칸이라 늘 series
+insert into blog.post_groups (type, name, name_writer, writer) values ('series', '묶음 이름', 'claude', 'claude') returning id;  -- series는 시리즈(폴더 역할). project(프로젝트)는 아직 만들지 않는다
 insert into blog.post_group_decisions (group_id, draft_id, writer, included) values ('묶음 번호', '글 번호', 'claude', true)
 on conflict (group_id, draft_id, writer) do update set included = excluded.included, decided_at = now();
 select * from blog.post_group_posts;  -- 지금 묶음에 든 글
