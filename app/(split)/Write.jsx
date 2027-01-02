@@ -8,7 +8,7 @@ const notes = {waiting:'기다리는 중…', failed:'대답을 받지 못했어
 
 // 대답이 정한 입력이 놓이는 곳. 놓인 것이 없으면 비어 있다. 글은 아래 알약의 연필로 쓴다(SplitList.jsx).
 export default function Write() {
-  const {tool, entry, state, write, send} = useExhibit();
+  const {tool, entry, state, write, clear, send} = useExhibit();
   if (!onStage(usePathname()) || !tool) return null;
   const submit = event => {
     event.preventDefault();
@@ -20,6 +20,7 @@ export default function Write() {
     <InputView key={tool.input} {...tool} value={entry?.input === tool.input ? entry.value : undefined} onChange={value => write(tool.input, value)}/>
     <div className="write-foot">
       <p role="status">{notes[state]}</p>
+      <button type="button" className="button button-small button-quiet" onClick={clear}>닫기</button>
       <SendButton/>
     </div>
   </form>;

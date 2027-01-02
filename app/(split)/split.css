@@ -71,8 +71,13 @@ button.row { cursor:pointer; }
 .board-cards > li:nth-child(3) { --fly-x:55%; --fly-y:-45%; }
 .board-foot { display:flex; align-items:center; gap:.75rem; margin:0; color:var(--quiet); font-size:var(--type-small); }
 
-/* 얼굴 밑의 긴 배너. */
-.banner { --banner:7rem; flex:none; box-sizing:border-box; height:var(--banner); margin:.25rem var(--row-pad) .5rem; border-radius:var(--radius-card); background:var(--field); color:var(--ink); }
+/* 얼굴 밑의 배너: 입력 미리 써보기 */
+.banner { display:grid; flex:none; gap:.5rem; margin:.25rem var(--row-pad) .5rem; padding:.75rem; border-radius:var(--radius-card); background:var(--field); color:var(--ink); }
+.banner > p { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:.25rem .75rem; margin:0; }
+.banner > p > span { color:var(--quiet); font-size:var(--type-small); }
+.banner > div { display:grid; grid-template-columns:repeat(3, 1fr); gap:.5rem; }
+.banner button { display:flex; align-items:center; justify-content:center; gap:.4rem; min-height:var(--control-height); padding:0 .25rem; border:0; border-radius:var(--radius); background:var(--bg); color:var(--ink); font:inherit; font-size:var(--type-small); font-weight:600; cursor:pointer; }
+.banner button[aria-pressed="true"] { background:var(--ink); color:var(--bg); }
 
 /* 쓰는 자리: 왼쪽의 남은 높이를 모두 쓴다. 아래 줄에 상태와 보내기가 있다. */
 .write { display:flex; flex:1 0 9rem; flex-direction:column; }
@@ -160,9 +165,9 @@ button.row { cursor:pointer; }
   .split-scrim[data-open] { visibility:visible; opacity:1; }
 
   /* 배너는 무대 위에만 놓고, 시트를 올리면 카드에 자리를 내준다 */
-  .banner { height:4.5rem; margin-block:0; }
+  .banner { margin-block:0; }
   .split:has(> .pane:not(.pane-home)) .banner, .split:has(.split-list[data-open]) .banner { display:none; }
-  .stage { min-height:calc(100svh - 9.5rem - var(--pill-space)); }
+  .stage { min-height:calc(100svh - 12rem - var(--pill-space)); }
   .split-list > :first-child { border-top:0; }
   /* 무대에서는 시트를 반만 올리고 뒤를 어둡게 하지 않아, 쓰거나 고르면 카드가 바뀌는 것이 보인다 */
   .split-list:has(> .write) { max-height:52svh; }
@@ -170,7 +175,7 @@ button.row { cursor:pointer; }
   .split:has(.split-list[data-open] > .write) .stage { min-height:calc(48svh - 5rem); }
   .split:has(.split-list[data-open] > .write) .open-card { width:min(19rem, 100%); padding:1rem 1.2rem; }
   .split:has(.split-list[data-open] > .write) .open-card h1 { margin-bottom:.6rem; font-size:1.25rem; }
-  .split:has(.split-list[data-open] > .write) :is(.open-card-about, .open-card-close, .button) { display:none; }
+  .split:has(.split-list[data-open] > .write) :is(.open-card-about, .open-card-close, .stage .button) { display:none; }
   .split:has(.split-list[data-open] > .write) .feature-art { height:9rem; }
   .split:has(.split-list[data-open] > .write) .feature-art > .row-stage { scale:.75; }
   .split:has(.split-list[data-open] > .write) .entry-card { min-height:min(15rem, calc(48svh - 6rem)); max-height:calc(48svh - 6rem); overflow:hidden; }

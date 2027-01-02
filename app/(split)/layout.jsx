@@ -9,6 +9,7 @@ import WriterName from '../WriterName';
 import {ExhibitProvider} from './Exhibit';
 import GroupRow from './GroupRow';
 import {RowLink, SplitList} from './SplitList';
+import TryBanner from './TryBanner';
 import Write from './Write';
 import './split.css';
 
@@ -52,8 +53,7 @@ export default async function SplitLayout({children}) {
   return <ExhibitProvider><div className="split">
     <div className="split-side">
       <div className="masthead-slot" dangerouslySetInnerHTML={{__html: siteHeader('홈')}}/>
-      {/* 얼굴 밑의 긴 배너. 내용은 아직 비어 있다. */}
-      <div className="banner"/>
+      <TryBanner/>
       <SplitList hasPosts={posts.length > 0}>
         {posts.length > 0 && <ul className="rows rows-post" aria-label="글">
           {chosen.pinned.map(post => <PostRow key={post.slug} post={full(post)} number={numbers.get(post.slug)} pinned/>)}

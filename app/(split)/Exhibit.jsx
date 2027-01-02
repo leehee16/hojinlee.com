@@ -3,7 +3,7 @@
 import {createContext, useCallback, useContext, useEffect, useMemo, useRef, useState} from 'react';
 import {usePathname} from 'next/navigation';
 import {homeTiles} from '../../admin/home-tiles.js';
-import {filled, inputOf} from '../inputs/index.js';
+import {filled, forModel, inputOf} from '../inputs/index.js';
 import {ask} from './ask.js';
 
 const Exhibit = createContext(null);
@@ -33,12 +33,15 @@ export function ExhibitProvider({children}) {
     setTool(null); setEntry(null); setSent(null); setReply(null); setState('idle');
   }, []);
 
+  // 배너에서 골라 써보는 입력. 같은 것을 다시 골라도 새로 놓아, 휴대폰에서 내린 시트가 다시 올라온다.
+  const open = useCallback(input => { clear(); setTool({input}); }, [clear]);
+
   const send = useCallback(async () => {
     if (!filled(entry) || sending.current) return;
     const request = sending.current = new AbortController();
     setSent(was => ({...entry, id:(was?.id ?? 0) + 1})); setReply(null); setState('waiting');
     try {
-      const next = await ask(entry, request.signal);
+      const next = await ask(forModel(entry), request.signal);
       if (request.signal.aborted) return;
       setReply(next); setState('idle');
       if (next.input !== undefined) {
@@ -65,6 +68,6 @@ export function ExhibitProvider({children}) {
     return () => { bubble.textContent = before; };
   }, [say]);
 
-  const value = useMemo(() => ({tool, entry, sent, reply, state, write, clear, send}), [tool, entry, sent, reply, state, write, clear, send]);
+  const value = useMemo(() => ({tool, entry, sent, reply, state, write, clear, open, send}), [tool, entry, sent, reply, state, write, clear, open, send]);
   return <Exhibit.Provider value={value}>{children}</Exhibit.Provider>;
 }
