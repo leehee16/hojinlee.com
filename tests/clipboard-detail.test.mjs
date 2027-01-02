@@ -46,12 +46,19 @@ test('편집을 누르면 고칠 수 있고, 고치지 않고 취소하면 읽�
   assert.equal(content.readOnly, true);
 });
 
-test('편집해서 저장하면 고친 내용을 보낸다', () => {
+test('편집해서 저장하면 고친 내용을 보내고, 초록 체크를 보여 준 뒤 닫힌다', async t => {
+  t.mock.timers.enable({apis:['setTimeout']});
   const {detail, saved, press, content} = open();
   press('편집');
   content.value = '첫 줄';
   detail.element.querySelector('form').dispatchEvent(new window.Event('submit', {cancelable:true}));
   assert.equal(saved[0][1].content, '첫 줄');
+  await new Promise(resolve => setImmediate(resolve));
+  assert.ok(detail.element.querySelector('.clipboard-saved svg'));
+  assert.equal(detail.element.open, true);
+  t.mock.timers.tick(800);
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(detail.element.open, false);
 });
 
 test('휴지통과 보관본에는 편집이 없다', () => {

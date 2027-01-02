@@ -4,8 +4,10 @@ import { categoryOf, uncategorized } from './clipboard-data.js';
 import { tooLong } from './clipboard-writes.js';
 import { whereOf } from '../../shared/browser-details.js';
 import { time } from './clipboard-time.js';
-import { button, el, field as labelled, iconButton, pick } from '../../design/ui.js';
+import { button, el, field as labelled, icon, iconButton, pick } from '../../design/ui.js';
 import { popup } from '../../design/popup.js';
+
+const SAVED_MS = 800;
 
 // moves: 휴지통으로 옮기기와 되돌리기(row-moves.js), getView(): 지금 보기, getCategories(): 지금 분류
 export function createItemDetail({writes, moves, notice, getView, getCategories, refresh, isDisposed}) {
@@ -34,7 +36,16 @@ export function createItemDetail({writes, moves, notice, getView, getCategories,
   head.append(labelled('제목', titleInput), category);
   box.body.append(picture, head, contentField, meta);
 
-  async function run(query, done, failed, undo) {
+  // 저장됐다는 초록 체크를 저장 버튼에 잠깐 보여 준다. 그동안 버튼 줄은 잠겨 있다.
+  function showSaved() {
+    const node = box.foot.querySelector('button[type="submit"]');
+    node.classList.add('clipboard-saved');
+    node.setAttribute('aria-label', '저장했어요');
+    node.replaceChildren(icon('check'));
+    before = snapshot();
+    return new Promise(resolve => setTimeout(resolve, SAVED_MS));
+  }
+  async function run(query, done, failed, undo, saved) {
     box.setBusy(true);
     notice.busy('저장 중…');
     try {
@@ -45,6 +56,11 @@ export function createItemDetail({writes, moves, notice, getView, getCategories,
         notice.bad('다른 기기에서 이 항목이 바뀌었어요. 창을 닫고 다시 열어 주세요.');
         refresh();
         return;
+      }
+      if (saved) {
+        notice.clear();
+        await showSaved();
+        if (isDisposed()) return;
       }
       box.close();
       if (undo) { notice.clear(); moves.offerUndo(done, () => run(undo, '되살렸어요.', '되살리지 못했어요. 다시 눌러 주세요.')); }
@@ -127,7 +143,7 @@ export function createItemDetail({writes, moves, notice, getView, getCategories,
     if (tooLong(value)) { notice.bad('한 번에 32KB까지 저장할 수 있어요.'); return; }
     // 원문을 건드리지 않았으면 줄바꿈까지 저장된 그대로 보냄 (textarea는 CRLF를 LF로 바꿈)
     const kept = value === row.content.replace(/\r\n?/g, '\n') ? row.content : value;
-    void run(signal => writes.save(row, {title:titleInput.value.trim(), category:categoryPick.value || null, content:kept}, signal), '저장했어요.', '저장하지 못했어요. 다시 눌러 주세요.');
+    void run(signal => writes.save(row, {title:titleInput.value.trim(), category:categoryPick.value || null, content:kept}, signal), '저장했어요.', '저장하지 못했어요. 다시 눌러 주세요.', null, true);
   }
   return {
     element: box.element,
