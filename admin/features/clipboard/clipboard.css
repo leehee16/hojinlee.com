@@ -111,6 +111,9 @@
 .workspace-tile .clipboard-title + .clipboard-text { color:inherit; }
 
 .clipboard-edit-input { min-height:7rem; overflow-wrap:anywhere; }
+/* 크기 조절 손잡이는 두지 않는다. 읽기 상태(readonly)에서는 눌러도 테두리가 켜지지 않는다 */
+.ui-popup textarea.control.clipboard-edit-input { resize:none; }
+.ui-popup textarea.control.clipboard-edit-input:read-only:is(:focus, :focus-visible) { outline:0; border-color:transparent; box-shadow:none; }
 .ui-popup-foot > .button:not(.button-icon) { min-inline-size:3.75rem; }
 .clipboard-copy-button { display:grid; place-items:center; align-self:stretch; }
 .clipboard-copy-button > .ui-icon { inline-size:1.25rem; block-size:1.25rem; }
