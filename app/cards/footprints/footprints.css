@@ -1,0 +1,21 @@
+/* 지도가 카드를 끝까지 채우고 제목은 그 위에 놓인다. */
+.dash-card.dash-footprints { padding:0; }
+.dash-footprints > h2 { position:absolute; z-index:1; top:1rem; left:1rem; }
+.dash-map { flex:1 1 15.1rem; width:100%; min-height:0; background:var(--field); fill:none; stroke-linecap:round; stroke-linejoin:round; }
+.dash-water { stroke:var(--hover); stroke-width:9; }
+.dash-roads { stroke:var(--card, var(--panel)); stroke-width:1.6; }
+.dash-walk { stroke:var(--quiet); stroke-width:.9; opacity:.3; }
+.dash-walk-now { stroke:var(--ink); stroke-width:2; opacity:1; stroke-dasharray:100; }
+.dash-map > circle { fill:var(--bad-mark); stroke:var(--card, var(--panel)); stroke-width:1; }
+.dash-days { position:relative; display:grid; grid-template-columns:4.5rem minmax(0,1fr); align-items:center; gap:.5rem; height:3.75rem; padding-inline:1rem; }
+.dash-days > b { font-size:var(--type-label); font-variant-numeric:tabular-nums; }
+.dash-bars { display:flex; align-items:flex-end; gap:3px; height:1.7rem; }
+.dash-bars > i { flex:1; border-radius:2px; background:var(--hover); }
+.dash-bars > i[data-now] { background:var(--mark); }
+/* 막대 위에 투명한 막대 조절기를 덮어 누르기, 끌기, 방향키를 모두 받는다. */
+.dash-days > input { position:absolute; inset:0 1rem 0 6rem; width:auto; height:100%; margin:0; opacity:0; cursor:pointer; touch-action:pan-y; }
+.dash-days:has(> input:focus-visible) { outline:2px solid var(--focus); outline-offset:-4px; border-radius:var(--radius-card); }
+@media (prefers-reduced-motion:no-preference) {
+  .dash-walk-now { animation:dash-walk .9s ease-out both; }
+}
+@keyframes dash-walk { from { stroke-dashoffset:100; } }

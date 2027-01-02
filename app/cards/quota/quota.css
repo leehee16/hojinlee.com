@@ -1,0 +1,15 @@
+.dash-rings { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.5rem; padding:0; list-style:none; }
+.dash-rings > li { display:grid; font-size:var(--type-label); font-weight:600; line-height:1.4; }
+.dash-rings > li > small { color:var(--quiet); font-size:inherit; font-weight:400; }
+.dash-ring { display:grid; place-items:center; width:5rem; margin-bottom:.4rem; }
+.dash-ring > * { grid-area:1 / 1; }
+.dash-ring circle { fill:none; stroke:var(--field); stroke-width:4; }
+.dash-ring .dash-ring-left { stroke:var(--mark); }
+.dash-ring > b { display:grid; justify-items:center; font-size:1.15rem; line-height:1.15; letter-spacing:-.035em; font-variant-numeric:tabular-nums; }
+.dash-ring small { color:var(--quiet); font-size:.65rem; font-weight:500; letter-spacing:0; }
+.dash-graph { position:relative; flex:1; min-height:3.75rem; margin-top:.9rem; border-block:1px solid var(--line); }
+.dash-graph > svg { position:absolute; inset:0; width:100%; height:100%; overflow:visible; }
+.dash-graph polygon { fill:var(--mark); opacity:.22; }
+.dash-graph polyline { fill:none; stroke:var(--ink); stroke-width:2; stroke-linejoin:round; vector-effect:non-scaling-stroke; }
+.dash-graph > i { position:absolute; width:8px; height:8px; margin:-4px; border-radius:50%; background:var(--ink); }
+.dash-card .dash-graph-note { margin-top:.5rem; color:var(--quiet); font-size:var(--type-label); }
