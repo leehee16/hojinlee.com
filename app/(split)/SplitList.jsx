@@ -10,9 +10,9 @@ const sessionKey = 'data-notes-admin'; // admin/auth-session.js의 authStorageKe
 
 // 위아래 방향키로 줄 사이를 옮겨 다닌다. 여는 것은 Enter.
 function move(event) {
-  const step = {ArrowDown:1, ArrowUp:-1}[event.key], row = event.target.closest('.row, .ask-pick');
+  const step = {ArrowDown:1, ArrowUp:-1}[event.key], row = event.target.closest('.row');
   if (!step || !row || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-  const rows = [...event.currentTarget.querySelectorAll('.row, .ask-pick')];
+  const rows = [...event.currentTarget.querySelectorAll('.row')];
   event.preventDefault();
   rows[rows.indexOf(row) + step]?.focus();
 }

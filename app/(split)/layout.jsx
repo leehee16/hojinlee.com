@@ -1,17 +1,16 @@
 import Link from 'next/link';
-import {homeTiles, pinnedTiles} from '../../admin/home-tiles.js';
 import {homeCards} from '../../lib/home-cards.js';
 import {getPosts, publicGroups, withSummaries} from '../../lib/posts';
-import {pinnedSlugs, tilePins} from '../../lib/home-pins';
+import {pinnedSlugs} from '../../lib/home-pins';
 import {siteHeader} from '../../lib/site-header';
 import {listDay} from '../design/card-day.js';
 import {groupWord} from '../design/glass-card.js';
 import {shapeOf} from '../design/post-shape.js';
 import WriterName from '../WriterName';
-import Asks, {Write} from './Asks';
 import {ExhibitProvider} from './Exhibit';
 import GroupRow from './GroupRow';
 import {RowLink, SplitList} from './SplitList';
+import Write from './Write';
 import './split.css';
 
 export const dynamic = 'force-dynamic';
@@ -45,13 +44,12 @@ function PostGroup({group, posts}) {
 }
 
 // 공개 홈과 글의 틀. 왼쪽은 얼굴과 목록, 오른쪽은 콘텐츠 칸(Pane). 줄을 눌러도 왼쪽은 다시 그리지 않는다.
-// 순서: 고정한 글 → 나머지 글과 글묶음 → 쓰는 자리 → 고르는 말(고정한 기능이 앞). 기능은 이름 대신 고르는 말(Asks.jsx)로 둔다.
+// 순서: 고정한 글 → 나머지 글과 글묶음 → 쓰는 자리.
 export default async function SplitLayout({children}) {
-  const [posts, groups, slugs, tiles] = await Promise.all([getPosts(), publicGroups(), pinnedSlugs(), tilePins()]);
+  const [posts, groups, slugs] = await Promise.all([getPosts(), publicGroups(), pinnedSlugs()]);
   const numbers = new Map(posts.map((post, i) => [post.slug, posts.length - i]));
   const chosen = homeCards(posts, slugs, groups);
   const full = await withSummaries([...chosen.pinned, ...chosen.cards.flatMap(card => card.post ?? [])]);
-  const front = pinnedTiles(tiles), features = [...front, ...homeTiles.filter(tile => !front.includes(tile))];
   return <ExhibitProvider><div className="split">
     <div className="split-side">
       <div className="masthead-slot" dangerouslySetInnerHTML={{__html: siteHeader('홈')}}/>
@@ -61,7 +59,6 @@ export default async function SplitLayout({children}) {
           {chosen.cards.map(({post, group, posts}) => post ? <PostRow key={post.slug} post={full(post)} number={numbers.get(post.slug)}/> : <PostGroup key={group.id} group={group} posts={posts}/>)}
         </ul>}
         <Write/>
-        <Asks tiles={features.map(({key, ask}) => ({key, ask}))}/>
         <footer className="split-foot"><span>hojin</span><nav aria-label="바로 가기"><Link href="/notes/">전체 글</Link><a href="/admin/" data-auth-link>작업공간</a></nav></footer>
       </SplitList>
     </div>
