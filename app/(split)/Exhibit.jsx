@@ -4,7 +4,7 @@ import {createContext, useCallback, useContext, useEffect, useMemo, useRef, useS
 import {usePathname} from 'next/navigation';
 import {homeTiles} from '../../admin/home-tiles.js';
 import {filled, forModel, inputOf} from '../inputs/index.js';
-import {ask} from './ask.js';
+import {ask, testStep} from './ask.js';
 
 const Exhibit = createContext(null);
 export const useExhibit = () => useContext(Exhibit);
@@ -14,7 +14,7 @@ export const onStage = path => path === '/' || path.startsWith('/features/');
 
 export function ExhibitProvider({children}) {
   const tile = tileAt(usePathname());
-  const [tool, setTool] = useState(null); // 왼쪽에 놓인 입력 {input, data}. 처음에는 연필뿐이다
+  const [tool, setTool] = useState(null); // 왼쪽에 놓인 입력 {input, data, request, step}. request는 이 입력을 붙인 요청, step은 시험의 차례. 처음에는 연필뿐이다
   const [entry, setEntry] = useState(null); // 넣고 있는 것 {input, value}. 연필로 쓴 글은 놓인 입력이 무엇이든 text다. 보내기 전에는 무대에 나오지 않는다
   const [sent, setSent] = useState(null); // 보낸 것 {input, value, id}. 무대의 카드에 걸린다
   const [reply, setReply] = useState(null);
@@ -34,26 +34,38 @@ export function ExhibitProvider({children}) {
   }, []);
 
   // 배너에서 골라 써보는 입력. 같은 것을 다시 골라도 새로 놓아, 휴대폰에서 내린 시트가 다시 올라온다.
-  const open = useCallback(input => { clear(); setTool({input}); }, [clear]);
+  const open = useCallback(input => { clear(); setTool({input, request:'배너 미리 써보기'}); }, [clear]);
+
+  const place = useCallback((next, request) => {
+    const value = next ? inputOf(next.input).start?.(next.data) : undefined;
+    setTool(next && {request, ...next}); setEntry(value === undefined ? null : {input:next.input, value});
+  }, []);
+  // 시험 중에는 넣지 않고도 다음 입력으로 넘긴다.
+  const skip = useCallback(() => {
+    sending.current?.abort();
+    sending.current = null;
+    place(testStep(tool.step + 1)); setState('idle');
+  }, [tool, place]);
 
   const send = useCallback(async () => {
     if (!filled(entry) || sending.current) return;
     const request = sending.current = new AbortController();
-    setSent(was => ({...entry, id:(was?.id ?? 0) + 1})); setReply(null); setState('waiting');
+    // /로 시작하는 글은 명령이라 카드에 걸지 않는다.
+    const command = entry.input === 'text' && entry.value.trim().startsWith('/');
+    if (!command) setSent(was => ({...entry, id:(was?.id ?? 0) + 1}));
+    setReply(null); setState('waiting');
     try {
-      const next = await ask(forModel(entry), request.signal);
+      const next = await ask(forModel(entry), request.signal, tool);
       if (request.signal.aborted) return;
       setReply(next); setState('idle');
-      if (next.input !== undefined) {
-        const value = next.input ? inputOf(next.input.input).start?.(next.input.data) : undefined;
-        setTool(next.input); setEntry(value === undefined ? null : {input:next.input.input, value});
-      } else if (entry.input === 'text') setEntry(null);
+      if (next.input !== undefined) place(next.input, entry.input === 'text' ? entry.value.trim() : tool?.request);
+      else if (entry.input === 'text') setEntry(null);
     } catch {
       if (request.signal.aborted) return;
       setState('failed');
     }
     sending.current = null;
-  }, [entry]);
+  }, [entry, tool, place]);
 
   useEffect(() => { if (tile) clear(); }, [tile, clear]);
   useEffect(() => () => sending.current?.abort(), []);
@@ -68,6 +80,6 @@ export function ExhibitProvider({children}) {
     return () => { bubble.textContent = before; };
   }, [say]);
 
-  const value = useMemo(() => ({tool, entry, sent, reply, state, write, clear, open, send}), [tool, entry, sent, reply, state, write, clear, open, send]);
+  const value = useMemo(() => ({tool, entry, sent, reply, state, write, clear, open, skip, send}), [tool, entry, sent, reply, state, write, clear, open, skip, send]);
   return <Exhibit.Provider value={value}>{children}</Exhibit.Provider>;
 }

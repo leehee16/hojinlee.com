@@ -75,15 +75,25 @@ button.row { cursor:pointer; }
 .banner { display:grid; flex:none; gap:.5rem; margin:.25rem var(--row-pad) .5rem; padding:.75rem; border-radius:var(--radius-card); background:var(--field); color:var(--ink); }
 .banner > p { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:.25rem .75rem; margin:0; }
 .banner > p > span { color:var(--quiet); font-size:var(--type-small); }
-.banner > div { display:grid; grid-template-columns:repeat(3, 1fr); gap:.5rem; }
+.banner > div { display:grid; grid-template-columns:repeat(4, 1fr); gap:.5rem; }
 .banner button { display:flex; align-items:center; justify-content:center; gap:.4rem; min-height:var(--control-height); padding:0 .25rem; border:0; border-radius:var(--radius); background:var(--bg); color:var(--ink); font:inherit; font-size:var(--type-small); font-weight:600; cursor:pointer; }
 .banner button[aria-pressed="true"] { background:var(--ink); color:var(--bg); }
 
 /* 쓰는 자리: 왼쪽의 남은 높이를 모두 쓴다. 아래 줄에 상태와 보내기가 있다. */
-.write { display:flex; flex:1 0 9rem; flex-direction:column; }
-.input { display:flex; flex:1; flex-direction:column; min-height:0; }
-.write-foot { margin-top:auto; display:flex; align-items:center; gap:1rem; padding:.75rem var(--row-pad) 1.25rem; }
-.write-foot > p { flex:1; margin:0; color:var(--quiet); font-size:var(--type-small); }
+.write { display:flex; flex:1 0 9rem; flex-direction:column; padding-top:.75rem; }
+/* 입력 컴포넌트는 종류와 상관없이 같은 크기로 아래에 놓는다. 낮은 휴대폰에서도 반만 올린 시트 안에 들어가게 화면 높이를 따른다. */
+.input { display:flex; flex:none; flex-direction:column; height:clamp(10rem, 25svh, 15rem); }
+.ask { display:flex; flex-direction:column; margin:auto var(--row-pad) 1rem; padding:.4rem; border-radius:var(--radius-card); background:var(--field); }
+.ask .input > * { margin:0; }
+.ask .secret-field, .ask .file-drop { padding:1rem; border-radius:var(--radius-card); background:var(--panel); }
+.ask .pen-undo { right:.5rem; }
+.ask .send:disabled { background:var(--bg); }
+.write-foot { display:flex; align-items:center; gap:.5rem; padding:.5rem .25rem .1rem .75rem; }
+.write-foot > p { display:grid; flex:1; min-width:0; margin:0; }
+.write-foot small { color:var(--quiet); font-size:var(--type-small); }
+.write-foot b { overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+.write-foot .button { background:var(--bg); }
+.ask-close { display:grid; flex:none; place-items:center; width:var(--control-height); height:var(--control-height); padding:0; border:0; border-radius:50%; background:none; color:var(--quiet); cursor:pointer; }
 .send { display:grid; flex:none; place-items:center; width:var(--control-height); height:var(--control-height); padding:0; border:0; border-radius:50%; background:var(--ink); color:var(--bg); cursor:pointer; }
 .send:disabled { background:var(--field); color:var(--quiet); cursor:default; }
 /* 연필: 누르면 옆으로 길어져 글 칸이 된다 */

@@ -1,0 +1,16 @@
+/* 펼친 책: 외곽선과 그림자 없이 면의 색으로만 그린다. */
+.book { position:relative; display:grid; flex:1; grid-template-columns:1fr 1fr; gap:2px; min-height:0; margin:.75rem var(--row-pad) 0; padding:.4rem; border-radius:var(--radius-card); background:var(--edge); perspective:60rem; animation:book-open .3s ease-out both; }
+.book-page { display:flex; flex-direction:column; justify-content:center; gap:.75rem; min-width:0; padding:1rem; border-radius:.5rem; background:var(--panel); }
+.book-page > b { align-self:center; font-family:var(--display); font-size:1.5rem; }
+.book-page > span, .book-page > small { color:var(--quiet); font-size:var(--type-small); }
+.book-page > small { align-self:flex-end; }
+.book-page > input { box-sizing:border-box; width:100%; min-height:var(--control-height); padding:0; border:0; border-bottom:1px solid var(--edge); border-radius:0; background:none; color:var(--ink); font:inherit; font-size:1rem; }
+.book-page > input:focus-visible { outline:0; border-bottom:2px solid var(--ink); }
+/* 넘어가는 낱장. 다 넘어가면 사라져 아래의 펼친 쪽이 보인다. */
+.book-leaf { position:absolute; top:.4rem; bottom:.4rem; left:50%; right:.4rem; z-index:1; border-radius:.5rem; background:var(--panel); border-left:1px solid var(--edge); transform-origin:left center; pointer-events:none; animation:book-turn .45s cubic-bezier(.4, 0, .2, 1) calc(.2s + var(--turn) * .09s) both; }
+@keyframes book-open { from { opacity:0; transform:scaleX(.5); } }
+@keyframes book-turn { from { transform:rotateY(0); } 99% { visibility:visible; } to { transform:rotateY(-180deg); visibility:hidden; } }
+@media (prefers-reduced-motion:reduce) { .book { animation:none; } .book-leaf { display:none; } }
+.book-shown { display:grid; justify-items:center; gap:1.5rem; max-width:100%; margin:0; }
+.book-shown > blockquote { margin:0; font-family:var(--display); font-size:1.6rem; font-weight:700; line-height:1.4; text-align:center; overflow-wrap:anywhere; text-wrap:balance; }
+.book-shown > figcaption { color:var(--quiet); font-size:var(--type-small); }
