@@ -1,0 +1,18 @@
+/* 홈의 도는 카드. 크기는 모두 --size에 비례한다. 카드 색은 글 표지의 연두. */
+.card-ring { container-type:inline-size; display:grid; place-items:center; }
+/* 글이 없으면 칸 가운데에, 있으면 글 위에 놓인다 */
+.pane-home > .card-ring { min-height:62svh; }
+.pane-home > .card-ring:only-child { min-height:100svh; }
+.card-ring-scene { --size:min(92cqw, 40rem, 78svh); position:relative; width:var(--size); height:calc(var(--size) * .6); perspective:calc(var(--size) * 2); }
+.card-ring-tilt { position:absolute; top:50%; left:50%; transform-style:preserve-3d; transform:rotateZ(9deg) rotateX(-15deg); }
+.card-ring-turn { transform-style:preserve-3d; }
+.card-ring-card { position:absolute; top:calc(var(--size) * -.11); left:calc(var(--size) * -.0875); width:calc(var(--size) * .175); height:calc(var(--size) * .22); transform-style:preserve-3d; transform:rotateY(var(--turn)) translateZ(calc(var(--size) * .4)); }
+.card-ring-card > span { position:absolute; inset:0; display:grid; place-items:center; border-radius:22%/18%; -webkit-backface-visibility:hidden; backface-visibility:hidden; }
+.card-ring-front { background:#e6f2a8; }
+.card-ring-back { background:#a5c234; transform:rotateY(180deg); }
+.card-ring-front > svg { width:52%; height:46%; fill:#6f9016; }
+
+@media (prefers-reduced-motion:no-preference) {
+  .card-ring-turn { animation:card-ring-turn 20s linear infinite; }
+}
+@keyframes card-ring-turn { to { transform:rotateY(-360deg); } }

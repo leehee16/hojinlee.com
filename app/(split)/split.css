@@ -11,15 +11,6 @@
 .split .masthead .bar { width:auto; margin:0; padding-inline:var(--row-pad); }
 .split .masthead .menu-slot { margin-inline-end:-.6rem; }
 
-/* 목록을 내려도 거르기와 검색은 위에 남는다 */
-.split-filter { position:sticky; z-index:2; top:0; display:flex; align-items:center; justify-content:space-between; gap:.5rem; padding:.6rem var(--row-pad); background:var(--bg); }
-.split-filter > div { display:flex; flex-wrap:wrap; gap:.5rem; }
-.split-search { display:grid; flex:none; place-items:center; width:44px; height:44px; margin-inline-end:-.6rem; border-radius:50%; color:var(--ink); }
-.split-search:hover { background:var(--field); }
-.split-filter .chip { border:0; cursor:pointer; font-weight:650; }
-.split-filter .chip[aria-pressed="true"] { background:var(--ink); color:var(--bg); }
-.split-list[data-show="post"] .rows-feature, .split-list[data-show="feature"] .rows-post { display:none; }
-
 .rows { margin:0; padding:0; list-style:none; }
 .rows > li { border-top:1px solid var(--line); }
 .row { display:flex; align-items:flex-start; justify-content:space-between; gap:1.25rem; box-sizing:border-box; width:100%; padding:1.4rem var(--row-pad); border:0; background:none; color:var(--ink); font:inherit; text-align:start; text-decoration:none; -webkit-tap-highlight-color:transparent; }
@@ -37,8 +28,6 @@ button.row { cursor:pointer; }
 .row-summary { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; margin-top:.5rem; color:var(--quiet); font-size:var(--type-meta); line-height:1.6; }
 .row-by { display:flex; gap:.6rem; margin-top:.7rem; color:var(--quiet); font-size:var(--type-small); font-variant-numeric:tabular-nums; }
 .row-cover { flex:none; width:5.5rem; aspect-ratio:3 / 4; object-fit:cover; border-radius:.3rem; box-shadow:0 .3rem .8rem #0003; }
-.list-empty { margin:0; padding:1.4rem var(--row-pad); border-top:1px solid var(--line); color:var(--quiet); }
-.split-list:not([data-show="post"]) .list-empty { display:none; }
 .split-foot { margin:0; padding:1rem var(--row-pad) 1.5rem; border-top:1px solid var(--line); }
 
 /* 홈의 오른쪽 칸: 대표 글의 앞부분. 끝을 옅게 해서 이어지는 글임을 보인다 */
