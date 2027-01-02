@@ -3,7 +3,7 @@
 import { button, el, iconButton } from '../../design/ui.js';
 import { cardDay } from '../../design/card-day.js';
 import { cardOf } from '../../shared/post/post-summary.js';
-import { moved } from './group-logic.js';
+import { kindName, moved } from './group-logic.js';
 
 // onBack(): 묶음 목록으로. onMore(): ⋯(고치기, 휴지통으로). onOpen(글 id): 읽기로 연다
 // onSaveOrder(글 id 목록): 그 차례로 저장한다. 저장했으면 true
@@ -132,7 +132,7 @@ export function mountGroupPage({moreShape, onBack, onMore, onOpen, onSaveOrder})
     canManage = manage;
     if (order === null || saving) shown = posts;
     title.textContent = group.name;
-    count.textContent = posts.length + '편';
+    count.textContent = kindName(group.type) + ' · ' + posts.length + '편';
     empty.hidden = posts.length > 0;
     more.hidden = !canManage;
     more.setAttribute('aria-label', group.name + ' 더 보기');

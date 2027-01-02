@@ -8,6 +8,16 @@ export function groupPosts(group, links, drafts, positions = []) {
   return drafts.filter(draft => inside.has(draft.id) && !draft.trashed_at)
     .sort((a, b) => at(a) - at(b) || new Date(a.created_at) - new Date(b.created_at) || a.id.localeCompare(b.id));
 }
+export const groupKinds = [{value:'project', label:'프로젝트'}, {value:'series', label:'시리즈'}];
+export const kindName = type => groupKinds.find(kind => kind.value === type)?.label ?? '묶음';
+// 글은 시리즈 한 곳에만 든다. 새 시리즈(newId)에 넣을 때 지금 든 다른 시리즈에서는 뺀다.
+// inside: 글이 든 묶음 번호. decisions: [{id, included}] 아직 저장하지 않은 것
+export function intoNewSeries(groups, inside, decisions, newId) {
+  const now = new Set(inside);
+  for (const {id, included} of decisions) included ? now.add(id) : now.delete(id);
+  const left = new Set(groups.filter(group => group.type === 'series' && group.id !== newId && now.has(group.id)).map(group => group.id));
+  return [...decisions.filter(({id}) => !left.has(id)), ...[...left].map(id => ({id, included:false})), {id:newId, included:true}];
+}
 // 저장할 줄. ids: 화면에 놓인 차례의 글 번호
 export const positionRows = (groupId, ids) => ids.map((draft_id, i) => ({group_id:groupId, draft_id, position:i + 1}));
 // 목록에서 한 줄을 한 칸 옮긴다. step: -1 위, 1 아래. 끝이면 그대로
