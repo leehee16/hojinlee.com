@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import {notFound} from 'next/navigation';
-import {homeTiles, isPublicTile} from '../../../../../admin/home-tiles.js';
+import {homeTiles} from '../../../../../admin/home-tiles.js';
 import FeatureArt from '../../../FeatureArt';
 
 async function find(params) {
@@ -12,7 +12,7 @@ export async function generateMetadata({params}) {
   return {title:name, description:about};
 }
 
-// 펼쳐진 카드 한 장. 전시하는 곳이라 작업공간으로 보내지 않는다. 누구나 볼 수 있는 전체 글만 링크가 있다.
+// 펼쳐진 카드 한 장. 전시하는 곳이라 작업공간으로 보내지 않는다.
 export default async function Feature({params}) {
   const tile = await find(params);
   return <article className="open-card">
@@ -20,6 +20,5 @@ export default async function Feature({params}) {
     <h1>{tile.name}</h1>
     <div className="feature-art" aria-hidden="true"><span className="row-stage"><FeatureArt kind={tile.key}/></span></div>
     <p className="open-card-about">{tile.about}</p>
-    {isPublicTile(tile) && <Link className="button" href={tile.href}>전체 글 보기</Link>}
   </article>;
 }

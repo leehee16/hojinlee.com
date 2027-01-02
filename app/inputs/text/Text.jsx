@@ -8,10 +8,6 @@ export function sendOnEnter(event) {
   event.currentTarget.form.requestSubmit();
 }
 
-export default function Text({value = '', onChange}) {
-  return <textarea value={value} maxLength={textLimit} placeholder="메시지 입력" aria-label="메시지" enterKeyHint="send" onChange={event => onChange(event.target.value)} onKeyDown={sendOnEnter}/>;
-}
-
 // 짧은 글은 크게, 긴 글은 카드에 들어가게 작게 건다.
 const sizeOf = text => text.length <= 12 ? 'large' : text.length <= 48 ? 'middle' : 'small';
 export function TextShown({value}) {

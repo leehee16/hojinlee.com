@@ -14,17 +14,17 @@ test('카드마다 이름과 설명이 있고, 예시 데이터에 꼭 있어야
 
 test('무엇을 보내도 예시라고 표시한 카드와 띄울 수 있는 다음 입력이 온다', async () => {
   const seen = [];
-  let input = 'text';
-  do {
+  for (let input = 'text'; input;) {
     const reply = await ask({input, value:'아무것'});
     assert.equal(reply.sample, true);
     assert.deepEqual(reply.cards.map(({card}) => card), cards.map(({key}) => key));
-    input = reply.input.input;
+    input = reply.input?.input;
+    if (!input) break;
     const spec = inputOf(input);
     assert.ok(spec, input);
     if (spec.start) assert.ok(spec.start(reply.input.data));
     seen.push(input);
-  } while (input !== 'text');
+  }
   assert.deepEqual(seen.toSorted(), inputs.map(({key}) => key).toSorted());
 });
 

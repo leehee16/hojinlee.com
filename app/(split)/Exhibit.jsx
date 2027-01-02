@@ -12,12 +12,10 @@ export const tileAt = path => homeTiles.find(tile => path.startsWith('/features/
 // 카드의 무대가 있는 주소: 홈과 기능. 글에는 없다.
 export const onStage = path => path === '/' || path.startsWith('/features/');
 
-const plain = {input:'text', data:{}};
-
 export function ExhibitProvider({children}) {
   const tile = tileAt(usePathname());
-  const [tool, setTool] = useState(plain); // 왼쪽에 놓인 입력 {input, data}
-  const [entry, setEntry] = useState(null); // 넣은 것 {input, value}. 알약에 쓴 글은 놓인 입력이 무엇이든 text다
+  const [tool, setTool] = useState(null); // 왼쪽에 놓인 입력 {input, data}. 처음에는 연필뿐이다
+  const [entry, setEntry] = useState(null); // 넣은 것 {input, value}. 연필로 쓴 글은 놓인 입력이 무엇이든 text다
   const [reply, setReply] = useState(null);
   const [state, setState] = useState('idle'); // idle, waiting, failed
   const sending = useRef(null);
@@ -27,12 +25,12 @@ export function ExhibitProvider({children}) {
     sending.current?.abort();
     sending.current = null;
     setEntry({input, value}); setState('idle');
-    if (!inputOf(input).live) setReply(null);
+    if (!inputOf(input)?.live) setReply(null);
   }, []);
   const clear = useCallback(() => {
     sending.current?.abort();
     sending.current = null;
-    setTool(plain); setEntry(null); setReply(null); setState('idle');
+    setTool(null); setEntry(null); setReply(null); setState('idle');
   }, []);
 
   const send = useCallback(async () => {
@@ -43,8 +41,8 @@ export function ExhibitProvider({children}) {
       const next = await ask(entry, request.signal);
       if (request.signal.aborted) return;
       setReply(next); setState('idle');
-      if (next.input) {
-        const value = inputOf(next.input.input).start?.(next.input.data);
+      if (next.input !== undefined) {
+        const value = next.input ? inputOf(next.input.input).start?.(next.input.data) : undefined;
         setTool(next.input); setEntry(value === undefined ? null : {input:next.input.input, value});
       }
     } catch {

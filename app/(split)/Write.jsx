@@ -8,7 +8,7 @@ import SendButton from './SendButton';
 
 const notes = {waiting:'기다리는 중…', failed:'대답을 받지 못했어요. 다시 보내 주세요.'};
 
-// 입력칸. 대답이 정한 입력이 놓이고, 처음에는 글 칸이다. 글 칸이 아닐 때는 아래 연필로 글을 쓴다.
+// 입력칸. 처음에는 연필만 있고, 누르면 길어져 글 칸이 된다. 그 위에는 대답이 정한 입력이 놓인다.
 export default function Write() {
   const {tool, entry, state, write, send} = useExhibit();
   const [writing, setWriting] = useState(false);
@@ -20,12 +20,12 @@ export default function Write() {
     if (matchMedia('(pointer:coarse)').matches) document.activeElement?.blur();
     void send();
   };
-  return <form className="write" onSubmit={submit}>
-    <InputView key={tool.input} {...tool} value={entry?.input === tool.input ? entry.value : undefined} onChange={value => write(tool.input, value)}/>
+  return <form className="write" data-empty={!tool || undefined} onSubmit={submit}>
+    {tool && <InputView key={tool.input} {...tool} value={entry?.input === tool.input ? entry.value : undefined} onChange={value => write(tool.input, value)}/>}
     <div className="write-foot" data-writing={writing || undefined}>
-      {tool.input !== 'text' && <div className="foot-pencil"><Pencil writing={writing} setWriting={setWriting}/></div>}
+      <div className="foot-pencil"><Pencil writing={writing} setWriting={setWriting}/></div>
       <p role="status">{notes[state]}</p>
-      <SendButton/>
+      {(tool || writing) && <SendButton/>}
     </div>
   </form>;
 }

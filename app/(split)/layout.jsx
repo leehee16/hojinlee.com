@@ -1,4 +1,3 @@
-import Link from 'next/link';
 import {homeCards} from '../../lib/home-cards.js';
 import {getPosts, publicGroups, withSummaries} from '../../lib/posts';
 import {pinnedSlugs} from '../../lib/home-pins';
@@ -55,13 +54,12 @@ export default async function SplitLayout({children}) {
       <div className="masthead-slot" dangerouslySetInnerHTML={{__html: siteHeader('홈')}}/>
       {/* 얼굴 밑의 긴 배너. 내용은 아직 비어 있다. */}
       <div className="banner"/>
-      <SplitList>
+      <SplitList hasPosts={posts.length > 0}>
         {posts.length > 0 && <ul className="rows rows-post" aria-label="글">
           {chosen.pinned.map(post => <PostRow key={post.slug} post={full(post)} number={numbers.get(post.slug)} pinned/>)}
           {chosen.cards.map(({post, group, posts}) => post ? <PostRow key={post.slug} post={full(post)} number={numbers.get(post.slug)}/> : <PostGroup key={group.id} group={group} posts={posts}/>)}
         </ul>}
         <Write/>
-        <footer className="split-foot"><span>hojin</span><nav aria-label="바로 가기"><Link href="/notes/">전체 글</Link><a href="/admin/" data-auth-link>작업공간</a></nav></footer>
       </SplitList>
     </div>
     {children}
