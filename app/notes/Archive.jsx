@@ -34,5 +34,5 @@ export default function Archive({posts,topics,initial}){
       <section><h3>카테고리</h3><div className="ui-sheet-options" role="group" aria-label="카테고리">{['',...topics].map(t=><button key={t} type="button" className="ui-option" aria-pressed={filters.topic===t} onClick={()=>update({topic:t})}>{t||'전체'}</button>)}</div></section>
       <div className="ui-sheet-foot"><button className="ui-text" type="button" onClick={()=>update({q:'',topic:'',sort:'new'})}>초기화</button><button className="button button-primary" type="button" onClick={()=>sheet.current.close()}>닫기</button></div>
     </div></dialog>
-    <div><p className="status" role="status">글 {results.length}개</p>{results.map(p=><PostCard key={p.slug} post={p}/>)}{!results.length&&<p>조건에 맞는 글이 없습니다.</p>}</div></div>;
+    <div><p className="status" role="status">글 {results.length}개</p>{results.map(p=><PostCard key={p.slug} post={p}/>)}{!results.length&&<p>{posts.length?'조건에 맞는 글이 없습니다.':'아직 공개한 글이 없습니다.'}</p>}</div></div>;
 }

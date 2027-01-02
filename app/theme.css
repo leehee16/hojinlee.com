@@ -16,6 +16,10 @@ html { overflow-y: scroll; scrollbar-gutter: stable; scrollbar-width: thin; scro
 html::-webkit-scrollbar { width: 8px; }
 html::-webkit-scrollbar-track { background: transparent; }
 html::-webkit-scrollbar-thumb { background: var(--hover); border-radius: 999px; border: 2px solid var(--bg); }
+/* 공개 화면은 스크롤바를 숨긴다(스크롤은 된다). 아이폰은 none이 같은 탭의 다른 화면에 남아서(WebKit) 색으로 숨긴다. */
+html:has(:is(.split, .archive)) { scrollbar-gutter: auto; scrollbar-width: none; }
+html:has(:is(.split, .archive))::-webkit-scrollbar { display: none; }
+@supports (-webkit-touch-callout: none) and (scrollbar-color: transparent transparent) { html:has(:is(.split, .archive)) { scrollbar-width: auto; scrollbar-color: transparent transparent; } }
 [hidden] { display: none !important; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: var(--type-body)/var(--leading-body) var(--sans); word-break: keep-all; overflow-wrap: anywhere; }
 a { color: inherit; text-underline-offset: .25em; }
@@ -101,6 +105,7 @@ h1 { font-family: var(--display); }
 h1 { font-size: var(--type-title); text-wrap: balance; }
 .post a:hover { text-decoration: underline; }
 footer { justify-content: space-between; }
+footer nav { display: flex; gap: var(--space-md); }
 footer a { color: var(--quiet); font-size: var(--type-meta); padding-block: .7rem; }
 small, .post p, footer { color: var(--quiet); }
 footer { margin-top: clamp(2rem,5vw,4rem); padding-bottom: 1.5rem; font-size: .86rem; }

@@ -1,4 +1,4 @@
-// 로그인한 브라우저(작업공간 세션이 저장된 곳)에서는 헤더 "작업공간" 뒤의 자물쇠를 떼고 바로 작업공간으로 가게 한다.
+// 로그인한 브라우저(작업공간 세션이 저장된 곳)에서는 공개 화면 맨 아래의 "작업공간"이 로그인 화면을 거치지 않고 바로 작업공간으로 가게 한다.
 // 세션 키는 admin/auth-session.js의 authStorageKey와 같다.
 const sessionKey = 'data-notes-admin';
 
@@ -12,11 +12,10 @@ function apply() {
   if (!signedIn()) return;
   for (const link of document.querySelectorAll('a[data-auth-link]:not([data-auth-swapped])')) {
     link.href = '/workspace/';
-    link.querySelectorAll('.nav-lock, .nav-lock + .sr').forEach(node => node.remove());
     link.dataset.authSwapped = '';
   }
 }
 
 apply();
-// 페이지 사이를 옮겨 헤더가 다시 그려져도 바꾼 상태를 유지한다.
+// 페이지 사이를 옮겨 링크가 다시 그려져도 바꾼 상태를 유지한다.
 new MutationObserver(apply).observe(document.body, {childList:true, subtree:true});

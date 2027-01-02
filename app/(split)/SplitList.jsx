@@ -15,7 +15,7 @@ function move(event) {
   rows[rows.indexOf(row) + step]?.focus();
 }
 
-// 왼쪽 목록의 소개와 거르기. 줄은 서버가 그리고, 고른 종류가 아닌 줄은 split.css가 숨긴다.
+// 왼쪽 목록의 거르기와 찾기. 줄은 서버가 그리고, 고른 종류가 아닌 줄은 split.css가 숨긴다.
 // 홈에서 고른 것은 주소(?tab=post)에 남는다. 글을 연 동안에는 마지막에 고른 것을 그대로 둔다.
 // 홈에서는 목록이 본문이라 '본문으로 건너뛰기'가 여기로 온다. 글을 열면 오른쪽 칸(Pane)이 본문이다.
 export function SplitList({children}) {
@@ -30,7 +30,6 @@ export function SplitList({children}) {
     else setKept(kind);
   }
   return <div className="split-list" data-show={show} onKeyDown={move} {...(home && {id:'content', role:'main', tabIndex:-1})}>
-    <p className="split-intro">일상의 데이터를 모으고 가공해 쓰는 개인 데이터 플랫폼입니다.</p>
     <div className="split-filter">
       <div role="group" aria-label="목록 거르기">
         {kinds.map(([kind, name]) => <button key={kind} className="chip" type="button" aria-pressed={show === kind} onClick={() => choose(kind)}>{name}</button>)}
