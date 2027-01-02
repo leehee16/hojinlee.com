@@ -59,7 +59,6 @@ export default async function SplitLayout({children}) {
           {chosen.pinned.map(post => <PostRow key={post.slug} post={full(post)} number={numbers.get(post.slug)} pinned/>)}
           {chosen.cards.map(({post, group, posts}) => post ? <PostRow key={post.slug} post={full(post)} number={numbers.get(post.slug)}/> : <PostGroup key={group.id} group={group} posts={posts}/>)}
         </ul>
-        {posts.length === 0 && <p className="list-empty">아직 공개한 글이 없습니다.</p>}
         <ul className="rows rows-feature" aria-label="기능">
           {features.map(tile => <li key={tile.key}><RowLink className="row-feature" href={'/features/' + tile.key + '/'}>
             <span className="row-text"><span className="row-tags"><span>{isPublicTile(tile) ? '공개' : '비공개 작업공간'}</span></span><b className="row-title">{tile.name}</b></span>

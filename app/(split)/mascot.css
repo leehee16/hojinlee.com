@@ -1,0 +1,35 @@
+/* 홈의 캐릭터. 크기는 모두 --size에 비례한다. 카드 색은 글 표지의 연두. */
+.mascot { container-type:inline-size; display:grid; place-items:center; }
+/* 글이 없으면 칸 가운데에, 있으면 글 위에 놓인다 */
+.pane-home > .mascot { min-height:62svh; }
+.pane-home > .mascot:only-child { min-height:100svh; }
+.mascot-scene { --size:min(92cqw, 40rem, 78svh); position:relative; width:var(--size); height:calc(var(--size) * .8); perspective:calc(var(--size) * 2); transform-style:preserve-3d; }
+.mascot-body { position:absolute; top:calc(var(--size) * .05); left:calc(var(--size) * .25); width:calc(var(--size) * .5); }
+.mascot-limbs { display:block; width:100%; overflow:visible; }
+.mascot-limbs > path:not(.mascot-hide), .mascot-eye { fill:none; stroke:var(--accent); stroke-linecap:round; stroke-linejoin:round; }
+.mascot-limbs > path { stroke-width:36px; }
+.mascot-limbs > .mascot-hide { fill:var(--panel); stroke:none; }
+.mascot-eye { stroke-width:3.3px; }
+.mascot-body > .brand-stage { position:absolute; top:9%; left:18%; width:64%; }
+.mascot-body .brand-symbol { width:100%; height:auto; }
+
+.mascot-tilt { position:absolute; top:calc(var(--size) * .385); left:50%; transform-style:preserve-3d; transform:rotateZ(9deg) rotateX(-15deg); }
+.mascot-ring { transform-style:preserve-3d; }
+.mascot-card { position:absolute; top:calc(var(--size) * -.095); left:calc(var(--size) * -.075); width:calc(var(--size) * .15); height:calc(var(--size) * .19); transform-style:preserve-3d; transform:rotateY(var(--turn)) translateZ(calc(var(--size) * .42)); }
+.mascot-card > span { position:absolute; inset:0; display:grid; place-items:center; border-radius:22%/18%; -webkit-backface-visibility:hidden; backface-visibility:hidden; }
+.mascot-front { background:#e6f2a8; }
+.mascot-back { background:#a5c234; transform:rotateY(180deg); }
+.mascot-front > svg { width:52%; height:46%; fill:#6f9016; }
+
+@media (prefers-reduced-motion:no-preference) {
+  .mascot-ring { animation:mascot-spin 20s linear infinite; }
+  .mascot-body { animation:mascot-float 5s ease-in-out infinite alternate; }
+  .mascot-limbs > path:not(.mascot-hide) { animation:mascot-swing 2.5s ease-in-out infinite alternate; }
+  .mascot-arm-left { --from:-7deg; --to:12deg; transform-origin:14px 186px; }
+  .mascot-arm-right { --from:7deg; --to:-12deg; transform-origin:286px 188px; }
+  .mascot-leg-left { --from:5deg; --to:-4deg; transform-origin:122px 284px; }
+  .mascot-leg-right { --from:-5deg; --to:4deg; transform-origin:178px 292px; animation-delay:-.8s; }
+}
+@keyframes mascot-spin { to { transform:rotateY(-360deg); } }
+@keyframes mascot-float { from { transform:translateY(1.5%) rotate(-1deg); } to { transform:translateY(-2.5%) rotate(6deg); } }
+@keyframes mascot-swing { from { transform:rotate(var(--from)); } to { transform:rotate(var(--to)); } }
