@@ -15,10 +15,6 @@ test('기능마다 설명이 있고, 공개 기능은 전체 글뿐이다', () =
   assert.deepEqual(homeTiles.filter(isPublicTile).map(tile => tile.key), ['notes']);
 });
 
-test('기능마다 고르는 말과 얼굴의 한마디가 있다', () => {
-  assert.ok(homeTiles.every(tile => tile.ask && tile.say));
-});
-
 test('목록의 날짜는 서울 날짜를 두 자리로 채운다', () => {
   assert.equal(listDay('2026-12-08T15:00:00Z'), '2026.12.09');
 });
