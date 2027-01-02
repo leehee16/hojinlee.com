@@ -125,9 +125,9 @@
   --scrim: #0006;
 }
 
-/* 작업공간 PC의 어두운 화면: 바탕과 사이드바·카드 색이 다르다. 휴대폰·공개 글·밝은 화면은 그대로. */
+/* 작업공간과 공개 홈·글 PC의 어두운 화면: 바탕과 사이드바·카드 색이 다르다. 휴대폰과 밝은 화면은 그대로. */
 @media (min-width: 53.76rem) {
-  :root:not([data-theme="light"]):has(.workspace-page) {
+  :root:not([data-theme="light"]):has(:is(.workspace-page, .split)) {
     --bg: #191919;
     --panel: #1f1f1f;
     --side: #1f1f1f;

@@ -1,4 +1,4 @@
 /* 대답으로 뜨는 카드의 공통 틀. 카드마다의 모양은 각 폴더에 있다. 바탕은 --card로 놓는 쪽에서 바꿀 수 있다. */
-.dash-card { --mark:#a5c234; position:relative; display:flex; flex-direction:column; box-sizing:border-box; width:100%; min-height:100%; padding:1rem; overflow:hidden; border:1px solid var(--line); border-radius:var(--radius-card); background:var(--card, var(--panel)); color:var(--ink); box-shadow:var(--shadow-pop); }
+.dash-card { --mark:var(--ink); position:relative; display:flex; flex-direction:column; box-sizing:border-box; width:100%; min-height:100%; padding:1rem; overflow:hidden; border:1px solid var(--line); border-radius:var(--radius-card); background:var(--card, var(--panel)); color:var(--ink); box-shadow:var(--shadow-pop); }
 .dash-card h2 { margin:0 0 .75rem; font-size:var(--type-body); font-weight:650; line-height:1.4; }
 .dash-card :is(p, ul) { margin:0; }

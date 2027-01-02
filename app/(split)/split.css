@@ -42,17 +42,14 @@ button.row { cursor:pointer; }
 .stage > * { grid-area:1 / 1; }
 .stage > .card-ring { width:100%; }
 .stage[data-open] > .card-ring { opacity:.45; scale:1.12; }
-/* 펼쳐진 카드는 도는 카드와 같은 연두라 밝은 화면과 어두운 화면에서 색이 같다 */
-.open-card {
-  --panel:#f3f9d2; --field:#cfe08a; --hover:#a5c234; --ink:#222c08; --quiet:#56661f; --accent:#4b6a0b; --line:#b9cd66; --focus:#222c08;
-  position:relative; z-index:1; box-sizing:border-box; width:min(25rem, 100%); padding:1.6rem; border-radius:1.8rem; background:#e6f2a8; color:var(--ink); box-shadow:var(--shadow-pop);
-}
+/* 펼쳐진 카드. 도는 카드에서 뒷면을 보이며 나와 뒤집힌다 */
+.open-card { position:relative; z-index:1; box-sizing:border-box; width:min(25rem, 100%); padding:1.6rem; border:1px solid var(--line); border-radius:1.8rem; background:var(--panel); color:var(--ink); box-shadow:var(--shadow-pop); transform-style:preserve-3d; }
 .open-card h1 { margin:0 3rem 1.1rem 0; font-size:1.7rem; }
 .open-card-about { margin:1rem 0 0; line-height:1.6; }
 .open-card > .button { margin-top:1rem; }
 .open-card-close { position:absolute; top:.9rem; right:.9rem; display:grid; place-items:center; width:44px; height:44px; border-radius:50%; color:var(--quiet); }
 .open-card-close:hover { background:var(--field); color:var(--ink); }
-.feature-art { position:relative; height:14rem; overflow:hidden; border-radius:var(--radius); background:var(--panel); }
+.feature-art { position:relative; height:14rem; overflow:hidden; border-radius:var(--radius); background:var(--bg); }
 .feature-art > .row-stage { left:50%; translate:-50% 0; scale:1.166; transform-origin:50% 0; }
 /* 내가 넣은 것이 걸린 카드. 안의 모양은 app/inputs에 있다 */
 .entry-card { display:grid; grid-template-columns:minmax(0,1fr); place-items:center; min-height:min(31rem, 70svh); }
@@ -61,7 +58,8 @@ button.row { cursor:pointer; }
 .board { position:relative; z-index:1; display:grid; grid-template-columns:minmax(0,1fr); justify-items:center; gap:1rem; width:100%; padding-block:1rem; }
 .board-cards { display:grid; grid-auto-columns:minmax(0,19rem); justify-content:center; gap:1.5rem; width:100%; margin:0; padding:0; list-style:none; }
 .board-cards > li { --fly-x:0%; --fly-y:0%; grid-column:1; min-height:19rem; }
-.board-cards > li > div { display:grid; height:100%; }
+.board-cards > li, .board-cards > li > div { transform-style:preserve-3d; }
+.board-cards > li > div { position:relative; display:grid; height:100%; border-radius:var(--radius-card); }
 .board-cards > li:nth-child(2) { grid-column:2; }
 .board-cards:has(> :nth-child(2)) > li:first-child { --fly-x:55%; }
 .board-cards > li:nth-child(2) { --fly-x:-55%; }
@@ -70,8 +68,8 @@ button.row { cursor:pointer; }
 .board-cards > li:nth-child(3) { --fly-x:55%; --fly-y:-45%; }
 .board-foot { display:flex; align-items:center; gap:.75rem; margin:0; color:var(--quiet); font-size:var(--type-small); }
 
-/* 얼굴 밑의 긴 배너. 도는 카드와 같은 연두. */
-.banner { --banner:7rem; flex:none; box-sizing:border-box; height:var(--banner); margin:.25rem var(--row-pad) .5rem; border-radius:var(--radius-card); background:#e6f2a8; color:#222c08; }
+/* 얼굴 밑의 긴 배너. */
+.banner { --banner:7rem; flex:none; box-sizing:border-box; height:var(--banner); margin:.25rem var(--row-pad) .5rem; border-radius:var(--radius-card); background:var(--field); color:var(--ink); }
 
 /* 쓰는 자리: 왼쪽의 남은 높이를 모두 쓴다. 아래 줄에 상태와 보내기가 있다. */
 .write { display:flex; flex:1 0 9rem; flex-direction:column; }
@@ -83,7 +81,7 @@ button.row { cursor:pointer; }
 /* 연필: 누르면 옆으로 길어져 글 칸이 된다 */
 .pencil { display:grid; flex:none; place-items:center; width:3.25rem; min-height:var(--control-height); padding:0; border:0; background:none; color:var(--ink); cursor:pointer; touch-action:manipulation; -webkit-tap-highlight-color:transparent; }
 .pencil:focus-visible { outline-offset:-4px; border-radius:var(--radius-pill); }
-.pencil-text { flex:1; box-sizing:border-box; min-width:0; max-height:6rem; padding:.6rem .25rem; border:0; outline:0; background:none; color:var(--ink); font:500 1rem/1.5 var(--sans); resize:none; field-sizing:content; caret-color:#7d9c22; scrollbar-width:none; }
+.pencil-text { flex:1; box-sizing:border-box; min-width:0; max-height:6rem; padding:.6rem .25rem; border:0; outline:0; background:none; color:var(--ink); font:500 1rem/1.5 var(--sans); resize:none; field-sizing:content; scrollbar-width:none; }
 .pencil-text::placeholder { color:var(--quiet); }
 /* 알약: 연필, 목록 여닫기(좁은 화면만), 로그인. 연필을 누르면 전체가 글 칸으로 길어진다. */
 .split-pill { display:flex; align-items:center; box-sizing:border-box; width:7rem; min-height:calc(var(--touch-height) + 2px); overflow:hidden; border:1px solid var(--edge); border-radius:var(--radius-pill); background:var(--field); box-shadow:var(--shadow-pop); white-space:nowrap; }
@@ -108,13 +106,14 @@ button.row { cursor:pointer; }
 }
 @keyframes input-in { from { opacity:0; transform:translateY(1.25rem); } }
 @keyframes text-wait { to { opacity:.35; } }
-@keyframes board-fly { from { opacity:0; transform:perspective(75rem) translate(var(--fly-x), var(--fly-y)) rotateY(-170deg) rotateZ(9deg) scale(.24); } 25% { opacity:1; } }
+@keyframes board-fly { from { transform:perspective(75rem) translate(var(--fly-x), var(--fly-y)) rotateY(-170deg) rotateZ(9deg) scale(.24); } }
 @keyframes board-float { from { transform:translateY(-.3rem); } to { transform:translateY(.3rem); } }
 @keyframes card-open { from { transform:perspective(75rem) translateY(12%) rotateY(-170deg) rotateZ(9deg) scale(.24); } }
 
 @media (min-width:64rem) {
   .split { display:grid; grid-template-columns:minmax(0,2fr) minmax(0,3fr); }
-  .split-side { position:sticky; z-index:1; top:0; height:100svh; }
+  /* 왼쪽은 작업공간의 사이드바와 같은 색, 오른쪽은 작업공간의 바탕과 같은 색 */
+  .split-side { background:var(--side); position:sticky; z-index:1; top:0; height:100svh; }
   .split-list { display:flex; flex-direction:column; flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:none; }
   .split-list::-webkit-scrollbar { display:none; }
   .split-pill { align-self:center; flex:none; margin:1rem var(--row-pad) 1.25rem; }
@@ -123,7 +122,7 @@ button.row { cursor:pointer; }
   .pill-open { display:none; }
   /* 글을 쓰는 동안 보내기는 알약의 것 하나만 둔다 */
   .split-list:has(~ .split-pill[data-writing]) .send { visibility:hidden; }
-  .pane { --header-offset:0rem; min-height:100svh; border-left:1px solid var(--line); background:var(--panel); }
+  .pane { --header-offset:0rem; min-height:100svh; border-left:1px solid var(--line); background:var(--bg); }
 }
 /* 좁은 화면: 콘텐츠 칸이 먼저 보이고, 목록은 아래에 뜬 알약으로 열면 아래에서 올라온다. 작업공간의 메뉴(admin/workspace.css)와 같은 모양이다. */
 .split-scrim { display:none; }

@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import {notFound} from 'next/navigation';
 import {homeTiles} from '../../../../../admin/home-tiles.js';
+import CardBack from '../../../CardBack';
 import FeatureArt from '../../../FeatureArt';
 
 async function find(params) {
@@ -20,5 +21,6 @@ export default async function Feature({params}) {
     <h1>{tile.name}</h1>
     <div className="feature-art" aria-hidden="true"><span className="row-stage"><FeatureArt kind={tile.key}/></span></div>
     <p className="open-card-about">{tile.about}</p>
+    <CardBack index={homeTiles.indexOf(tile)}/>
   </article>;
 }
