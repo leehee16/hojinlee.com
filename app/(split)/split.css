@@ -1,9 +1,8 @@
-/* 공개 홈과 글: 왼쪽 목록, 오른쪽 콘텐츠 칸. 64rem 미만은 한 칸이라 홈은 목록만, 글은 콘텐츠만 보인다.
+/* 공개 홈과 글: 왼쪽 목록, 오른쪽 콘텐츠 칸. 64rem 미만은 한 칸이라 콘텐츠만 보이고, 목록은 알약으로 연다.
    넓은 화면에서 왼쪽은 제자리에 서서 따로 굴러가고, 오른쪽은 창의 스크롤을 쓴다(글 옆 길과 방문 기록이 창의 스크롤을 잰다). */
 .split-side { display:flex; flex-direction:column; min-width:0; }
 .pane { min-width:0; padding-inline:clamp(1rem, 3.5vw, 3.5rem); }
 .pane:focus, .split-list:focus { outline:0; }
-.pane-back { display:inline-flex; align-items:center; min-height:44px; color:var(--quiet); font-size:var(--type-meta); text-decoration:none; }
 
 /* 공통 헤더를 왼쪽 칸에 놓는다. 펼친 말풍선은 목록과 오른쪽 칸 위로 뜬다. */
 .split { --row-pad:1.75rem; }
@@ -49,17 +48,45 @@ button.row { cursor:pointer; }
   .split-list { flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:none; }
   .split-list::-webkit-scrollbar { display:none; }
   .pane { --header-offset:0rem; min-height:100svh; border-left:1px solid var(--line); background:var(--panel); }
-  .pane-back { display:none; }
 }
+/* 좁은 화면: 콘텐츠 칸이 먼저 보이고, 목록은 아래에 뜬 알약으로 열면 아래에서 올라온다. 작업공간의 메뉴(admin/workspace.css)와 같은 모양이다. */
+.split-scrim, .split-pill { display:none; }
 @media (max-width:63.99rem) {
-  .split { --row-pad:1rem; }
-  .pane-home { display:none; }
-  /* 글을 열면 목록은 숨고 헤더는 다른 화면처럼 작게 위에 붙는다 */
-  .split:has(> .pane:not(.pane-home)) {
-    .split-side { display:contents; }
-    .split-list, .greeting, .reply-slot { display:none; }
-    .masthead { position:sticky; z-index:10; background:color-mix(in srgb, var(--bg) 90%, transparent); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); }
+  .split { --row-pad:1rem; --pill-gap:max(1rem, env(safe-area-inset-bottom)); --pill-space:calc(var(--pill-gap) * 2 + var(--touch-height)); }
+  .split-side { display:contents; }
+  .split .masthead { position:sticky; z-index:8; background:color-mix(in srgb, var(--bg) 90%, transparent); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); }
+  .split:has(> .pane:not(.pane-home)) :is(.greeting, .reply-slot) { display:none; }
+  .pane { padding-bottom:var(--pill-space); }
+  .pane-home { overflow-x:clip; }
+
+  .split-pill {
+    position:fixed; z-index:9; bottom:var(--pill-gap); left:50%; display:flex; translate:-50% 0; overflow:hidden;
+    border:1px solid var(--edge); border-radius:var(--radius-pill); background:var(--field); box-shadow:var(--shadow-pop); white-space:nowrap;
   }
+  .split-pill[data-open] { z-index:32; box-shadow:none; }
+  .pill-open, .pill-account { display:flex; align-items:center; justify-content:center; min-height:var(--touch-height); border:0; background:none; color:var(--ink); font:inherit; font-weight:650; cursor:pointer; touch-action:manipulation; -webkit-tap-highlight-color:transparent; }
+  .pill-open { gap:.4rem; padding:0 .9rem 0 1.25rem; }
+  .pill-account { width:3.5rem; border-left:1px solid var(--edge); }
+  :is(.pill-open, .pill-account):focus-visible { outline-offset:-4px; border-radius:var(--radius-pill); }
+  .split-pill[data-open] .pill-open > svg { rotate:180deg; }
+
+  .split-list {
+    position:fixed; inset:auto 0 0; z-index:31; visibility:hidden; translate:0 100%; width:min(40rem, 100%); max-height:calc(100dvh - 4.5rem); margin-inline:auto;
+    padding-bottom:var(--pill-space); overflow-y:auto; overscroll-behavior:contain; scrollbar-width:none;
+    border:1px solid var(--edge); border-width:1px 0 0; border-radius:var(--radius-card) var(--radius-card) 0 0; background:var(--panel);
+  }
+  .split-list::-webkit-scrollbar { display:none; }
+  .split-list > .rows:first-child > li:first-child, .split-list > .rows:empty + .rows > li:first-child { border-top:0; }
+  .split-list .row[aria-current] { background:var(--field); }
+  .split-scrim { position:fixed; inset:0; z-index:30; display:block; visibility:hidden; opacity:0; background:var(--scrim); touch-action:none; }
+  .split-list[data-open] { visibility:visible; translate:none; }
+  .split-scrim[data-open] { visibility:visible; opacity:1; }
+}
+@media (max-width:63.99rem) and (prefers-reduced-motion:no-preference) {
+  .split-list { transition:translate .22s ease-out, visibility 0s .22s; }
+  .split-scrim { transition:opacity .22s ease-out, visibility 0s .22s; }
+  .pill-open > svg { transition:rotate .22s ease-out; }
+  :is(.split-list, .split-scrim)[data-open] { transition-delay:0s; }
 }
 
 /* 기능 줄의 그림: 264×192로 그려 3분의 1로 줄인다. 커서를 올리면 움직인다. */

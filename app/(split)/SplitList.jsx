@@ -1,8 +1,11 @@
 'use client';
 import Link from 'next/link';
 import {usePathname} from 'next/navigation';
+import {useEffect, useRef, useState} from 'react';
+import {badgeBox, badgeDrawing} from '../design/badges.js';
 
 const bare = path => path.replace(/\/$/, '');
+const sessionKey = 'data-notes-admin'; // admin/auth-session.js의 authStorageKey와 같다
 
 // 위아래 방향키로 줄 사이를 옮겨 다닌다. 여는 것은 Enter.
 function move(event) {
@@ -13,11 +16,67 @@ function move(event) {
   rows[rows.indexOf(row) + step]?.focus();
 }
 
-// 왼쪽 목록. 줄은 서버가 그린다.
-// 홈에서는 목록이 본문이라 '본문으로 건너뛰기'가 여기로 온다. 글을 열면 오른쪽 칸(Pane)이 본문이다.
+// 이 브라우저에 작업공간 로그인이 저장돼 있는지. 서버는 모르므로 화면이 뜬 뒤에 정한다.
+function useSignedIn() {
+  const [signedIn, setSignedIn] = useState(false);
+  useEffect(() => {
+    const check = () => setSignedIn([() => localStorage, () => sessionStorage].some(store => {
+      try { return Boolean(store().getItem(sessionKey)); } catch { return false; }
+    }));
+    check();
+    addEventListener('storage', check);
+    addEventListener('pageshow', check);
+    return () => { removeEventListener('storage', check); removeEventListener('pageshow', check); };
+  }, []);
+  return signedIn;
+}
+
+// 알약 오른쪽: 로그인 전에는 로그인 화면으로, 로그인했으면 작업공간으로 간다.
+function AccountLink() {
+  return useSignedIn()
+    ? <a className="pill-account" href="/workspace/" aria-label="작업공간"><svg viewBox={badgeBox} width="28" height="28" aria-hidden="true" focusable="false" dangerouslySetInnerHTML={{__html:badgeDrawing('toby')}}/></a>
+    : <a className="pill-account" href="/admin/" aria-label="로그인"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c.9-4 3.8-6 7.5-6s6.6 2 7.5 6"/></svg></a>;
+}
+
+// 왼쪽 목록. 줄은 서버가 그린다. 좁은 화면에서는 아래에 뜬 알약으로 열고 아래에서 올라온다(작업공간의 메뉴와 같은 동작, 모양은 split.css).
+// 알약은 열린 목록 위에도 남아 같은 자리를 누르면 닫힌다.
 export function SplitList({children}) {
-  const home = bare(usePathname()) === '';
-  return <div className="split-list" onKeyDown={move} {...(home && {id:'content', role:'main', tabIndex:-1})}>{children}</div>;
+  const path = usePathname();
+  const [open, setOpen] = useState(false);
+  const list = useRef(null), opener = useRef(null);
+  const dismiss = () => { setOpen(false); opener.current.focus({preventScroll:true}); };
+
+  useEffect(() => setOpen(false), [path]);
+  useEffect(() => {
+    const wide = matchMedia('(min-width:64rem)'), close = () => setOpen(false);
+    wide.addEventListener('change', close);
+    return () => wide.removeEventListener('change', close);
+  }, []);
+  useEffect(() => {
+    if (!open) return;
+    const behind = document.querySelectorAll('.split > .pane, .split .masthead');
+    for (const node of behind) node.inert = true;
+    (list.current.querySelector('.row[aria-current]') ?? list.current.querySelector('.row'))?.focus({preventScroll:true});
+    // 묶음 팝업이 떠 있으면 Esc는 팝업만 닫는다.
+    const escape = event => { if (event.key === 'Escape' && !document.querySelector('dialog[open]')) dismiss(); };
+    document.addEventListener('keydown', escape);
+    return () => {
+      for (const node of behind) node.inert = false;
+      document.removeEventListener('keydown', escape);
+    };
+  }, [open]);
+
+  return <>
+    <div className="split-scrim" data-open={open || undefined} onClick={dismiss}/>
+    <nav className="split-list" id="split-list" aria-label="글과 기능" ref={list} data-open={open || undefined} onKeyDown={move}
+      onClick={event => { if (event.target.closest('a')) setOpen(false); }}>{children}</nav>
+    <div className="split-pill" data-open={open || undefined}>
+      <button className="pill-open" type="button" ref={opener} aria-expanded={open} aria-controls="split-list" onClick={() => open ? dismiss() : setOpen(true)}>
+        목록<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false"><path d="m6 15 6-6 6 6"/></svg>
+      </button>
+      <AccountLink/>
+    </div>
+  </>;
 }
 
 // 오른쪽 칸에 여는 줄. 지금 열린 것이면 표시한다.
