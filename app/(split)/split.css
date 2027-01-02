@@ -43,7 +43,9 @@ button.row { cursor:pointer; }
 .stage > .card-ring { width:100%; }
 .stage[data-open] > .card-ring { opacity:.45; scale:1.12; }
 /* 펼쳐진 카드. 도는 카드에서 뒷면을 보이며 나와 뒤집힌다 */
-.open-card { position:relative; z-index:1; box-sizing:border-box; width:min(25rem, 100%); padding:1.6rem; border:1px solid var(--line); border-radius:1.8rem; background:var(--panel); color:var(--ink); box-shadow:var(--shadow-pop); transform-style:preserve-3d; }
+.open-card { position:relative; z-index:1; box-sizing:border-box; width:min(25rem, 100%); padding:1.6rem; border-radius:1.8rem; background:var(--panel); color:var(--ink); transform-style:preserve-3d; }
+/* 테두리와 그림자가 없으므로 어두운 화면에서는 뒤에서 도는 카드보다 밝은 면으로 구분한다 */
+:root:not([data-theme="light"]) .open-card { background:color-mix(in srgb, var(--field), var(--hover) 35%); }
 .open-card h1 { margin:0 3rem 1.1rem 0; font-size:1.7rem; }
 .open-card-about { margin:1rem 0 0; line-height:1.6; }
 .open-card > .button { margin-top:1rem; }
@@ -56,6 +58,7 @@ button.row { cursor:pointer; }
 
 /* 대답으로 뜬 카드들. 세 장이면 셋째가 오른쪽 가운데에 걸치고, 저마다 다른 때에 천천히 오르내린다. */
 .board { position:relative; z-index:1; display:grid; grid-template-columns:minmax(0,1fr); justify-items:center; gap:1rem; width:100%; padding-block:1rem; }
+.split .board:has(> .entry-card) { width:100%; }
 .board-cards { display:grid; grid-auto-columns:minmax(0,19rem); justify-content:center; gap:1.5rem; width:100%; margin:0; padding:0; list-style:none; }
 .board-cards > li { --fly-x:0%; --fly-y:0%; grid-column:1; min-height:19rem; }
 .board-cards > li, .board-cards > li > div { transform-style:preserve-3d; }

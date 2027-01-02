@@ -1,3 +1,5 @@
-/* 카드의 뒷면. 부모에 transform-style:preserve-3d가 있어야 뒤집힐 때 보인다. */
-.card-back { position:absolute; inset:0; display:grid; place-items:center; border-radius:inherit; background:var(--hover); -webkit-backface-visibility:hidden; backface-visibility:hidden; transform:rotateY(180deg) translateZ(1px); pointer-events:none; }
-.card-back > svg { width:52%; height:46%; fill:var(--quiet); }
+/* 카드의 색. 뒷면, 조금 밝은 앞면, 옆면, 글자뿐이고 모두 같은 계열이다. 도는 카드(card-ring.css)도 쓴다. */
+.card-back, .card-ring { --card-face:var(--hover); --card-front:color-mix(in srgb, var(--hover), var(--field) 60%); --card-edge:color-mix(in srgb, var(--hover), var(--quiet) 28%); --card-mark:color-mix(in srgb, var(--hover), var(--quiet) 46%); }
+/* 카드의 뒷면. 부모에 transform-style:preserve-3d가 있어야 뒤집힐 때 보인다. --half는 카드 두께의 절반. */
+.card-back { position:absolute; inset:0; display:grid; place-items:center; border-radius:inherit; background:var(--card-face); -webkit-backface-visibility:hidden; backface-visibility:hidden; transform:rotateY(180deg) translateZ(var(--half, 1px)); pointer-events:none; }
+.card-back > svg { width:38%; height:25%; fill:var(--card-mark); }
