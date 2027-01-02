@@ -2,6 +2,7 @@
 import Link from 'next/link';
 import {usePathname} from 'next/navigation';
 import {useEffect, useRef, useState} from 'react';
+import {onStage} from './Exhibit';
 import {badgeBox, badgeDrawing} from '../design/badges.js';
 
 const bare = path => path.replace(/\/$/, '');
@@ -9,9 +10,9 @@ const sessionKey = 'data-notes-admin'; // admin/auth-session.js의 authStorageKe
 
 // 위아래 방향키로 줄 사이를 옮겨 다닌다. 여는 것은 Enter.
 function move(event) {
-  const step = {ArrowDown:1, ArrowUp:-1}[event.key], row = event.target.closest('.row');
+  const step = {ArrowDown:1, ArrowUp:-1}[event.key], row = event.target.closest('.row, .ask-pick');
   if (!step || !row || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-  const rows = [...event.currentTarget.querySelectorAll('.row')];
+  const rows = [...event.currentTarget.querySelectorAll('.row, .ask-pick')];
   event.preventDefault();
   rows[rows.indexOf(row) + step]?.focus();
 }
@@ -46,7 +47,8 @@ export function SplitList({children}) {
   const list = useRef(null), opener = useRef(null);
   const dismiss = () => { setOpen(false); opener.current.focus({preventScroll:true}); };
 
-  useEffect(() => setOpen(false), [path]);
+  // 무대에서는 열어 둔 채 카드가 펼쳐지는 것을 같이 본다.
+  useEffect(() => setOpen(was => was && onStage(path)), [path]);
   useEffect(() => {
     const wide = matchMedia('(min-width:64rem)'), close = () => setOpen(false);
     wide.addEventListener('change', close);
@@ -56,7 +58,8 @@ export function SplitList({children}) {
     if (!open) return;
     const behind = document.querySelectorAll('.split > .pane, .split .masthead');
     for (const node of behind) node.inert = true;
-    (list.current.querySelector('.row[aria-current]') ?? list.current.querySelector('.row'))?.focus({preventScroll:true});
+    // 쓰는 자리로 바로 보내면 휴대폰 키보드가 올라와 카드를 가리므로 목록에 둔다.
+    list.current.focus({preventScroll:true});
     // 묶음 팝업이 떠 있으면 Esc는 팝업만 닫는다.
     const escape = event => { if (event.key === 'Escape' && !document.querySelector('dialog[open]')) dismiss(); };
     document.addEventListener('keydown', escape);
@@ -68,11 +71,10 @@ export function SplitList({children}) {
 
   return <>
     <div className="split-scrim" data-open={open || undefined} onClick={dismiss}/>
-    <nav className="split-list" id="split-list" aria-label="글과 기능" ref={list} data-open={open || undefined} onKeyDown={move}
-      onClick={event => { if (event.target.closest('a')) setOpen(false); }}>{children}</nav>
+    <nav className="split-list" id="split-list" tabIndex={-1} aria-label="말 걸기" ref={list} data-open={open || undefined} onKeyDown={move}>{children}</nav>
     <div className="split-pill" data-open={open || undefined}>
       <button className="pill-open" type="button" ref={opener} aria-expanded={open} aria-controls="split-list" onClick={() => open ? dismiss() : setOpen(true)}>
-        목록<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false"><path d="m6 15 6-6 6 6"/></svg>
+        말 걸기<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false"><path d="m6 15 6-6 6 6"/></svg>
       </button>
       <AccountLink/>
     </div>

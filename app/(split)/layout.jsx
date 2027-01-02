@@ -8,7 +8,8 @@ import {listDay} from '../design/card-day.js';
 import {groupWord} from '../design/glass-card.js';
 import {shapeOf} from '../design/post-shape.js';
 import WriterName from '../WriterName';
-import FeatureArt from './FeatureArt';
+import Asks, {Write} from './Asks';
+import {ExhibitProvider} from './Exhibit';
 import GroupRow from './GroupRow';
 import {RowLink, SplitList} from './SplitList';
 import './split.css';
@@ -44,30 +45,26 @@ function PostGroup({group, posts}) {
 }
 
 // 공개 홈과 글의 틀. 왼쪽은 얼굴과 목록, 오른쪽은 콘텐츠 칸(Pane). 줄을 눌러도 왼쪽은 다시 그리지 않는다.
-// 목록 순서: 고정한 글 → 나머지 글과 글묶음 → 기능(고정한 기능이 앞). 기능 줄을 누르면 설명이 열린다.
+// 순서: 고정한 글 → 나머지 글과 글묶음 → 쓰는 자리 → 고르는 말(고정한 기능이 앞). 기능은 이름 대신 고르는 말(Asks.jsx)로 둔다.
 export default async function SplitLayout({children}) {
   const [posts, groups, slugs, tiles] = await Promise.all([getPosts(), publicGroups(), pinnedSlugs(), tilePins()]);
   const numbers = new Map(posts.map((post, i) => [post.slug, posts.length - i]));
   const chosen = homeCards(posts, slugs, groups);
   const full = await withSummaries([...chosen.pinned, ...chosen.cards.flatMap(card => card.post ?? [])]);
   const front = pinnedTiles(tiles), features = [...front, ...homeTiles.filter(tile => !front.includes(tile))];
-  return <div className="split">
+  return <ExhibitProvider><div className="split">
     <div className="split-side">
       <div className="masthead-slot" dangerouslySetInnerHTML={{__html: siteHeader('홈')}}/>
       <SplitList>
-        <ul className="rows rows-post" aria-label="글">
+        {posts.length > 0 && <ul className="rows rows-post" aria-label="글">
           {chosen.pinned.map(post => <PostRow key={post.slug} post={full(post)} number={numbers.get(post.slug)} pinned/>)}
           {chosen.cards.map(({post, group, posts}) => post ? <PostRow key={post.slug} post={full(post)} number={numbers.get(post.slug)}/> : <PostGroup key={group.id} group={group} posts={posts}/>)}
-        </ul>
-        <ul className="rows rows-feature" aria-label="기능">
-          {features.map(tile => <li key={tile.key}><RowLink className="row-feature" href={'/features/' + tile.key + '/'}>
-            <b className="row-title">{tile.name}</b>
-            <span className="row-art" aria-hidden="true"><span className="row-stage"><FeatureArt kind={tile.key}/></span></span>
-          </RowLink></li>)}
-        </ul>
+        </ul>}
+        <Write/>
+        <Asks tiles={features.map(({key, ask}) => ({key, ask}))}/>
         <footer className="split-foot"><span>hojin</span><nav aria-label="바로 가기"><Link href="/notes/">전체 글</Link><a href="/admin/" data-auth-link>작업공간</a></nav></footer>
       </SplitList>
     </div>
     {children}
-  </div>;
+  </div></ExhibitProvider>;
 }

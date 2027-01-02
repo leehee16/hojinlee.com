@@ -1,7 +1,7 @@
 /* 공개 홈과 글: 왼쪽 목록, 오른쪽 콘텐츠 칸. 64rem 미만은 한 칸이라 콘텐츠만 보이고, 목록은 알약으로 연다.
    넓은 화면에서 왼쪽은 제자리에 서서 따로 굴러가고, 오른쪽은 창의 스크롤을 쓴다(글 옆 길과 방문 기록이 창의 스크롤을 잰다). */
 .split-side { display:flex; flex-direction:column; min-width:0; }
-.pane { min-width:0; padding-inline:clamp(1rem, 3.5vw, 3.5rem); }
+.pane { position:relative; min-width:0; padding-inline:clamp(1rem, 3.5vw, 3.5rem); }
 .pane:focus, .split-list:focus { outline:0; }
 
 /* 공통 헤더를 왼쪽 칸에 놓는다. 펼친 말풍선은 목록과 오른쪽 칸 위로 뜬다. */
@@ -36,16 +36,54 @@ button.row { cursor:pointer; }
 .preview-lead { max-height:15rem; margin-bottom:1.5rem; overflow:hidden; -webkit-mask-image:linear-gradient(#000 45%, transparent); mask-image:linear-gradient(#000 45%, transparent); }
 .preview-lead > p { margin:0 0 1em; }
 
-/* 기능 설명: 줄의 그림을 크게 */
-.feature-art { --zoom:1.15; position:relative; width:calc(264px * var(--zoom)); height:calc(192px * var(--zoom)); max-width:100%; margin-bottom:1.6rem; overflow:hidden; border:1px solid var(--line); border-radius:var(--radius); background:var(--bg); }
-.feature-art > .row-stage { scale:var(--zoom); }
-.reading.feature > p { margin:0 0 1.2rem; color:var(--ink); }
+.pane-home > .sr { top:0; margin:0; }
+/* 무대: 도는 카드, 그 앞에 펼쳐진 카드. 글이 있으면 홈에서는 낮춰서 글이 보이게 한다. */
+.stage { display:grid; grid-template-columns:minmax(0,1fr); place-items:center; min-height:100svh; }
+.stage:has(~ .preview) { min-height:62svh; }
+.stage > * { grid-area:1 / 1; }
+.stage > .card-ring { width:100%; }
+.stage[data-open] > .card-ring { opacity:.45; scale:1.12; }
+/* 펼쳐진 카드는 도는 카드와 같은 연두라 밝은 화면과 어두운 화면에서 색이 같다 */
+.open-card {
+  --panel:#f3f9d2; --field:#cfe08a; --hover:#a5c234; --ink:#222c08; --quiet:#56661f; --accent:#4b6a0b; --line:#b9cd66; --focus:#222c08;
+  position:relative; z-index:1; box-sizing:border-box; width:min(25rem, 100%); padding:1.6rem; border-radius:1.8rem; background:#e6f2a8; color:var(--ink); box-shadow:var(--shadow-pop);
+}
+.open-card h1 { margin:0 3rem 1.1rem 0; font-size:1.7rem; }
+.open-card-about { margin:1rem 0 0; line-height:1.6; }
+.open-card > .button { margin-top:1rem; }
+.open-card-close { position:absolute; top:.9rem; right:.9rem; display:grid; place-items:center; width:44px; height:44px; border-radius:50%; color:var(--quiet); }
+.open-card-close:hover { background:var(--field); color:var(--ink); }
+.feature-art { position:relative; height:14rem; overflow:hidden; border-radius:var(--radius); background:var(--panel); }
+.feature-art > .row-stage { left:50%; translate:-50% 0; scale:1.166; transform-origin:50% 0; }
+/* 내가 쓴 글이 걸린 카드 */
+.text-card { display:grid; place-items:center; min-height:min(31rem, 70svh); }
+.text-card > p { max-width:100%; margin:0; font-family:var(--display); font-weight:700; line-height:1.35; letter-spacing:-.04em; text-align:center; white-space:pre-wrap; overflow-wrap:anywhere; text-wrap:balance; }
+.text-card > p[data-size="large"] { font-size:3.1rem; }
+.text-card > p[data-size="middle"] { font-size:2rem; }
+.text-card > p[data-size="small"] { font-size:1.35rem; line-height:1.55; }
+
+/* 쓰는 자리: 얼굴과 고르는 말 사이를 모두 쓴다. 고르는 말은 내가 한 말처럼 오른쪽에 붙는다. */
+.write { display:flex; flex:1 0 9rem; }
+.write > textarea { box-sizing:border-box; width:100%; padding:1.25rem var(--row-pad); border:0; outline:0; background:none; color:var(--ink); font:600 1.5rem/1.5 var(--sans); letter-spacing:-.03em; resize:none; caret-color:#7d9c22; }
+.write > textarea::placeholder { color:var(--quiet); opacity:.55; }
+.write:has(> textarea:focus-visible) { box-shadow:inset 3px 0 #7d9c22; }
+.asks { display:flex; flex-direction:column; align-items:flex-end; gap:.5rem; margin:auto 0 0; padding:1.25rem var(--row-pad); list-style:none; }
+.ask-pick { display:flex; align-items:center; min-height:44px; box-sizing:border-box; padding:.4rem 1.1rem; border:1px dashed var(--edge); border-radius:1.4rem 1.4rem .35rem 1.4rem; color:var(--quiet); font-weight:600; line-height:1.4; text-decoration:none; -webkit-tap-highlight-color:transparent; }
+.ask-pick:hover { border-color:var(--quiet); color:var(--ink); }
+.ask-pick[data-picked] { border-style:solid; border-color:transparent; background:var(--field); color:var(--ink); }
+.ask-pick[aria-current] { background:var(--ink); color:var(--bg); }
+
+@media (prefers-reduced-motion:no-preference) {
+  .stage > .card-ring { transition:opacity .5s ease, scale .5s ease; }
+  .open-card { animation:card-open .7s cubic-bezier(.2,.9,.25,1.08) both; }
+  .ask-pick { transition:background-color .2s ease, color .2s ease; }
+}
+@keyframes card-open { from { transform:perspective(75rem) translateY(12%) rotateY(-170deg) rotateZ(9deg) scale(.24); } }
 
 @media (min-width:64rem) {
-  .feature-art { --zoom:1.8; }
   .split { display:grid; grid-template-columns:minmax(0,2fr) minmax(0,3fr); }
   .split-side { position:sticky; z-index:1; top:0; height:100svh; }
-  .split-list { flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:none; }
+  .split-list { display:flex; flex-direction:column; flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:none; }
   .split-list::-webkit-scrollbar { display:none; }
   .pane { --header-offset:0rem; min-height:100svh; border-left:1px solid var(--line); background:var(--panel); }
 }
@@ -81,6 +119,22 @@ button.row { cursor:pointer; }
   .split-scrim { position:fixed; inset:0; z-index:30; display:block; visibility:hidden; opacity:0; background:var(--scrim); touch-action:none; }
   .split-list[data-open] { visibility:visible; translate:none; }
   .split-scrim[data-open] { visibility:visible; opacity:1; }
+
+  .stage { min-height:calc(100svh - 5rem - var(--pill-space)); }
+  .split-list > :first-child { border-top:0; }
+  /* 무대에서는 시트를 반만 올리고 뒤를 어둡게 하지 않아, 쓰거나 고르면 카드가 바뀌는 것이 보인다 */
+  .split-list:has(> .write) { max-height:52svh; }
+  .split-scrim:has(+ .split-list > .write) { background:none; }
+  .split:has(.split-list[data-open] > .write) .stage { min-height:calc(48svh - 5rem); }
+  .split:has(.split-list[data-open] > .write) .open-card { width:min(19rem, 100%); padding:1rem 1.2rem; }
+  .split:has(.split-list[data-open] > .write) .open-card h1 { margin-bottom:.6rem; font-size:1.25rem; }
+  .split:has(.split-list[data-open] > .write) :is(.open-card-about, .open-card-close, .button) { display:none; }
+  .split:has(.split-list[data-open] > .write) .feature-art { height:9rem; }
+  .split:has(.split-list[data-open] > .write) .feature-art > .row-stage { scale:.75; }
+  .split:has(.split-list[data-open] > .write) .text-card { min-height:min(15rem, calc(48svh - 6rem)); max-height:calc(48svh - 6rem); overflow:hidden; }
+  .split:has(.split-list[data-open] > .write) .text-card > p { zoom:.72; }
+  .write { flex-basis:7rem; }
+  .write > textarea { font-size:1.25rem; }
 }
 @media (max-width:63.99rem) and (prefers-reduced-motion:no-preference) {
   .split-list { transition:translate .22s ease-out, visibility 0s .22s; }
@@ -89,38 +143,36 @@ button.row { cursor:pointer; }
   :is(.split-list, .split-scrim)[data-open] { transition-delay:0s; }
 }
 
-/* 기능 줄의 그림: 264×192로 그려 3분의 1로 줄인다. 커서를 올리면 움직인다. */
-.row-feature { align-items:center; padding-block:.9rem; }
-.row-art { position:relative; flex:none; width:88px; height:64px; overflow:hidden; border:1px solid var(--line); border-radius:var(--radius-control); background:var(--panel); }
-.row-stage { position:absolute; top:0; left:0; width:264px; height:192px; scale:.3333; transform-origin:0 0; }
+/* 기능의 그림: 264×192로 그려 놓고 펼쳐진 카드에서 키운다. 카드에 커서를 올리면 움직인다. */
+.row-stage { position:absolute; top:0; width:264px; height:192px; }
 .tile-art { position:absolute; inset:0; }
 .tile-art span { display:block; }
 .tile-line { height:10px; border-radius:5px; background:var(--field); }
 .clip-bin { position: absolute; left: 68%; width: 24%; height: 12%; border: 1px dashed var(--hover); border-radius: .6rem; }
 .clip-chip { position: absolute; width: 18%; height: 10%; border-radius: .55rem; background: var(--field); }
 .clip-chip.c1 { left: 8%; top: 36%; }.clip-chip.c2 { left: 9%; top: 40%; }.clip-chip.c3 { left: 10%; top: 44%; }
-:is(.row-feature, .feature-art):hover .clip-chip { left: 69%; }
-:is(.row-feature, .feature-art):hover .clip-chip.c1 { top: 23%; }:is(.row-feature, .feature-art):hover .clip-chip.c2 { top: 42%; }:is(.row-feature, .feature-art):hover .clip-chip.c3 { top: 61%; }
+.open-card:hover .clip-chip { left: 69%; }
+.open-card:hover .clip-chip.c1 { top: 23%; }.open-card:hover .clip-chip.c2 { top: 42%; }.open-card:hover .clip-chip.c3 { top: 61%; }
 .timeline-art { inset: 3.5rem 1.5rem 1.5rem 2.5rem; overflow: hidden; border-left: 2px solid var(--hover); }
 .timeline-rail { display: flex; flex-direction: column; gap: 1.4rem; padding: 1.2rem 0 0 1.1rem; }
-:is(.row-feature, .feature-art):hover .timeline-rail { transform: translateY(-35%); }
+.open-card:hover .timeline-rail { transform: translateY(-35%); }
 .things-art { inset: 34% 14% 20%; display: flex; align-items: end; justify-content: center; gap: 6%; border-bottom: 3px solid var(--hover); }
 .things-art span { width: 22%; height: 62%; border-radius: .45rem; background: var(--field); }
 .things-art span:nth-child(2) { height: 88%; background: var(--hover); }
 .things-art span:last-child { height: 44%; background: var(--accent); transform: translateY(-55%) rotate(12deg); }
-:is(.row-feature, .feature-art):hover .things-art span:last-child { transform: none; }
+.open-card:hover .things-art span:last-child { transform: none; }
 .worklog-art { display: flex; flex-direction: column; justify-content: center; gap: 12%; padding-left: 24%; }
 .worklog-art .tile-line { position: relative; }
 .worklog-art .tile-line::before { content: ''; position: absolute; right: calc(100% + .8rem); width: 1.5rem; height: 100%; border-radius: inherit; background: var(--hover); }
 .worklog-art .tile-line:last-child { background: var(--accent); width: 24%; }
-:is(.row-feature, .feature-art):hover .worklog-art .tile-line:last-child { width: 80%; }
+.open-card:hover .worklog-art .tile-line:last-child { width: 80%; }
 .notes-art { display: flex; flex-direction: column; justify-content: center; gap: .9rem; padding: 0 14%; }
 .notes-art .tile-line { width: 24%; }
-:is(.row-feature, .feature-art):hover .notes-art .tile-line { width: var(--grow); background: var(--hover); }
+.open-card:hover .notes-art .tile-line { width: var(--grow); background: var(--hover); }
 .garden-art { display: grid; grid-template-columns: repeat(7, 1.1rem); gap: .35rem; justify-content: center; align-content: center; }
 .garden-art span { height: 1.1rem; border-radius: .25rem; background: var(--field); }
-:is(.row-feature, .feature-art):hover .garden-art span:nth-child(3n+1) { background: var(--accent); }
-:is(.row-feature, .feature-art):hover .garden-art span:nth-child(5n+2) { background: var(--quiet); }
+.open-card:hover .garden-art span:nth-child(3n+1) { background: var(--accent); }
+.open-card:hover .garden-art span:nth-child(5n+2) { background: var(--quiet); }
 @media (prefers-reduced-motion: no-preference) {
   .tile-art span, .timeline-rail { transition: left .6s cubic-bezier(.2,.8,.2,1), top .6s cubic-bezier(.2,.8,.2,1), bottom .6s cubic-bezier(.2,.8,.2,1), transform .9s cubic-bezier(.2,.8,.2,1), width .6s ease, background-color .4s ease; }
 }
