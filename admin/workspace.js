@@ -391,7 +391,9 @@ async function showWorkspace() {
   menuHints = createMenuHints(view => menu.find(item => item.dataset.workspaceView === view), view => byKey.get(view)?.label ?? view);
   // 계정 화면과 로그아웃은 메뉴 맨 아래
   const actions = el('div', null, 'workspace-account');
-  actions.append(...features.filter(feature => feature.group === accountGroup).map(item), out);
+  const homeLink = link('홈', '/');
+  homeLink.prepend(icon('M3 11l9-8 9 8 M5 10v10h14V10'));
+  actions.append(homeLink, ...features.filter(feature => feature.group === accountGroup).map(item), out);
   side.append(buildSideTop(), ...buildSearchBoxes(), nav, buildAccount(actions), actions);
   const note = el('p',null,'workspace-note');
   note.setAttribute('role','status');
