@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { leadCount, leadOf } from '../lib/post-lead.js';
-import { homeTiles, isPublicTile } from '../admin/home-tiles.js';
+import { homeTiles } from '../admin/home-tiles.js';
 import { listDay } from '../app/design/card-day.js';
 
 test('글의 앞부분은 글자가 든 보통 문단만 고른다', () => {
@@ -10,9 +10,8 @@ test('글의 앞부분은 글자가 든 보통 문단만 고른다', () => {
   assert.equal(leadOf({html:'<p>글</p>'.repeat(9)}).length, leadCount);
 });
 
-test('기능마다 설명이 있고, 공개 기능은 전체 글뿐이다', () => {
+test('기능마다 설명이 있다', () => {
   assert.ok(homeTiles.every(tile => tile.about));
-  assert.deepEqual(homeTiles.filter(isPublicTile).map(tile => tile.key), ['notes']);
 });
 
 test('목록의 날짜는 서울 날짜를 두 자리로 채운다', () => {

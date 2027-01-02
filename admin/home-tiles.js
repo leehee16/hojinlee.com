@@ -10,9 +10,6 @@ export const homeTiles = [
   {key:'garden', name:'트래커', href:'/trackers/', about:'했는지 안 했는지를 하루 한 번 누르고, 주간 칸과 달력으로 돌아봅니다.'},
 ];
 
-// 로그인하지 않아도 열리는 기능인가. 나머지는 작업공간 안에 있다.
-export const isPublicTile = tile => tile.href === '/notes/';
-
 // 저장된 고정 목록(행)에서 지금 있는 카드만 고정한 순서대로 돌려준다.
 export function pinnedTiles(rows) {
   const byKey = new Map(homeTiles.map(tile => [tile.key, tile]));
