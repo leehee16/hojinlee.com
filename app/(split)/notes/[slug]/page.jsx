@@ -2,6 +2,7 @@ import Link from 'next/link';
 import {notFound} from 'next/navigation';
 import {getPosts,articleBody} from '../../../../lib/posts';
 import Pane from '../../Pane';
+import {listDay} from '../../../design/card-day.js';
 import WriterName from '../../../WriterName';
 import {articlePublicUrl} from '../../../../lib/public-url';
 import ArticleNotes from './ArticleNotes';
@@ -30,7 +31,7 @@ export default async function Article({params}){
       <article className={shape} data-road={body.road?.kind || undefined}>
         {p.cover && <div className="cover-band" aria-hidden="true"><img src={p.cover} alt=""/></div>}
         <p className={styles.meta}>
-          <small>{p.category && p.category + ' · '}<time dateTime={p.time ? new Date(p.at).toISOString() : p.date}>{p.date}{p.time && ' ' + p.time}</time>{body.writer && <> · <span className={styles.writer}><WriterName name={body.writer} badge={body.badge}/></span></>}</small>
+          <small>{p.category && p.category + ' · '}<time className="mono-day" dateTime={p.time ? new Date(p.at).toISOString() : p.date}>{listDay(p.at)}{p.time && ' ' + p.time}</time>{body.writer && <> · <span className={styles.writer}><WriterName name={body.writer} badge={body.badge}/></span></>}</small>
           <CopyArticleLink url={articlePublicUrl(p.slug)}/>
         </p>
         <h1>{p.title}</h1>
