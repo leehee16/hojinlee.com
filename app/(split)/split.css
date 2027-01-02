@@ -5,15 +5,12 @@
 .pane:focus, .split-list:focus { outline:0; }
 .pane-back { display:inline-flex; align-items:center; min-height:44px; color:var(--quiet); font-size:var(--type-meta); text-decoration:none; }
 
-/* 얼굴: 공통 헤더를 크게 놓는다. 펼친 말풍선과 메뉴는 목록과 오른쪽 칸 위로 뜬다. */
+/* 공통 헤더를 왼쪽 칸에 놓는다. 펼친 말풍선은 목록과 오른쪽 칸 위로 뜬다. */
+.split { --row-pad:1.75rem; }
 .split .masthead { position:relative; z-index:3; flex:none; background:none; backdrop-filter:none; -webkit-backdrop-filter:none; }
-.split .masthead .bar { display:block; width:auto; min-height:0; margin:0; padding:1.5rem var(--row-pad) 1.25rem; }
-.split .masthead .menu-slot { position:absolute; top:1rem; right:calc(var(--row-pad) - .6rem); }
-.split .masthead .brand-hello { align-items:flex-end; }
-.split .masthead .brand-symbol { width:var(--face); height:auto; }
-.split { --row-pad:1.75rem; --face:11rem; }
+.split .masthead .bar { width:auto; margin:0; padding-inline:var(--row-pad); }
+.split .masthead .menu-slot { margin-inline-end:-.6rem; }
 
-.split-intro { margin:0; padding:0 var(--row-pad) .5rem; color:var(--quiet); font-size:var(--type-meta); }
 /* 목록을 내려도 거르기와 검색은 위에 남는다 */
 .split-filter { position:sticky; z-index:2; top:0; display:flex; align-items:center; justify-content:space-between; gap:.5rem; padding:.6rem var(--row-pad); background:var(--bg); }
 .split-filter > div { display:flex; flex-wrap:wrap; gap:.5rem; }
@@ -40,6 +37,8 @@ button.row { cursor:pointer; }
 .row-summary { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; margin-top:.5rem; color:var(--quiet); font-size:var(--type-meta); line-height:1.6; }
 .row-by { display:flex; gap:.6rem; margin-top:.7rem; color:var(--quiet); font-size:var(--type-small); font-variant-numeric:tabular-nums; }
 .row-cover { flex:none; width:5.5rem; aspect-ratio:3 / 4; object-fit:cover; border-radius:.3rem; box-shadow:0 .3rem .8rem #0003; }
+.list-empty { margin:0; padding:1.4rem var(--row-pad); border-top:1px solid var(--line); color:var(--quiet); }
+.split-list:not([data-show="post"]) .list-empty { display:none; }
 .split-foot { margin:0; padding:1rem var(--row-pad) 1.5rem; border-top:1px solid var(--line); }
 
 /* 홈의 오른쪽 칸: 대표 글의 앞부분. 끝을 옅게 해서 이어지는 글임을 보인다 */
@@ -58,21 +57,19 @@ button.row { cursor:pointer; }
   .feature-art { --zoom:1.8; }
   .split { display:grid; grid-template-columns:minmax(0,2fr) minmax(0,3fr); }
   .split-side { position:sticky; z-index:1; top:0; height:100svh; }
-  .split-list { flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin; scrollbar-color:var(--hover) transparent; }
+  .split-list { flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:none; }
+  .split-list::-webkit-scrollbar { display:none; }
   .pane { --header-offset:0rem; min-height:100svh; border-left:1px solid var(--line); background:var(--panel); }
   .pane-back { display:none; }
 }
 @media (max-width:63.99rem) {
-  .split { --row-pad:1rem; --face:7.5rem; }
+  .split { --row-pad:1rem; }
   .pane-home { display:none; }
   /* 글을 열면 목록은 숨고 헤더는 다른 화면처럼 작게 위에 붙는다 */
   .split:has(> .pane:not(.pane-home)) {
-    --face:42px;
     .split-side { display:contents; }
     .split-list, .greeting, .reply-slot { display:none; }
     .masthead { position:sticky; z-index:10; background:color-mix(in srgb, var(--bg) 90%, transparent); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); }
-    .masthead .bar { padding-block:.75rem; }
-    .masthead .menu-slot { top:.75rem; }
   }
 }
 
