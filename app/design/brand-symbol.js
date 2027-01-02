@@ -7,7 +7,7 @@ const strokes = [
 ];
 // 로고 획만. 배지(badges.js)와 파비콘이 쓴다. 자리는 viewBox 106 520 49 38 안.
 export const brandStrokes = strokes.map(([, d]) => `<path d="${d}"/>`).join('');
-// 획 하나씩: ㅈ, 왼쪽 ㅇ, ㅎ의 윗획, 오른쪽 ㅇ. 홈의 캐릭터 카드(app/(split)/Mascot.jsx)가 쓴다.
+// 획 하나씩: ㅈ, 왼쪽 ㅇ, ㅎ의 윗획, 오른쪽 ㅇ. 홈의 도는 카드(app/(split)/CardRing.jsx)가 쓴다.
 export const brandParts = strokes.map(([, d]) => d);
 const paths = strokes.map(([part, d]) => {
   const path = `<path data-part="${part}" d="${d}"/>`;
